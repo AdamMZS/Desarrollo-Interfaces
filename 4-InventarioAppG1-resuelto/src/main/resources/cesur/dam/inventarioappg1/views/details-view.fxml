@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ChoiceBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cesur.dam.inventarioappg1.controllers.DetailsController">
+   <center>
+      <VBox alignment="CENTER" maxWidth="445.0" prefHeight="619.0" prefWidth="445.0" spacing="20.0" BorderPane.alignment="CENTER">
+          <padding>
+              <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+          </padding>
+         <ImageView fitHeight="71.0" fitWidth="72.0" pickOnBounds="true" preserveRatio="true">
+            <image>
+               <Image url="@../computer.png" />
+            </image>
+         </ImageView>
+      
+          <Label fx:id="welcomeText" text="Nuevo equipo">
+            <font>
+               <Font name="System Bold" size="24.0" />
+            </font>
+         </Label>
+         <FlowPane alignment="CENTER">
+            <children>
+               <Label prefWidth="66.0" text="Nombre" />
+               <TextField fx:id="txtName" />
+            </children>
+         </FlowPane>
+         <FlowPane alignment="CENTER">
+            <children>
+               <Label prefWidth="66.0" text="Categoria" />
+               <ChoiceBox fx:id="choiceCategory" prefWidth="150.0" />
+            </children>
+         </FlowPane>
+         <FlowPane alignment="CENTER" layoutX="30.0" layoutY="142.0">
+            <children>
+               <CheckBox fx:id="chkAvailable" alignment="CENTER" mnemonicParsing="false" text="Disponible" />
+            </children>
+         </FlowPane>
+
+         <Label fx:id="lblError" textFill="#c0392b" wrapText="true" />
+         <FlowPane alignment="CENTER" hgap="20.0">
+            <children>
+                <Button contentDisplay="TOP" defaultButton="true" graphicTextGap="0.0" onAction="#save" text="Guardar">
+                  <graphic>
+                     <ImageView fitHeight="150.0" fitWidth="16.0" pickOnBounds="true" preserveRatio="true">
+                        <image>
+                           <Image url="@../disk.png" />
+                        </image>
+                     </ImageView>
+                  </graphic>
+               </Button>
+               <Button cancelButton="true" mnemonicParsing="false" onAction="#goBack" text="Volver" />
+            </children>
+         </FlowPane>
+      </VBox>
+   </center>
+</BorderPane>

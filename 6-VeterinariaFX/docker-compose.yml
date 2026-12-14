@@ -1,0 +1,17 @@
+# MySQL para VeterinariaFX.  Arrancar: docker compose up -d   ·   Desde cero: docker compose down -v
+# Puerto 3310 para no chocar con el de PracticasFX (3307).
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: mysql-veterinaria
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: veterinaria
+    ports:
+      - "3310:3306"
+    volumes:
+      - ./sql:/docker-entrypoint-initdb.d
+      - datos-veterinaria:/var/lib/mysql
+
+volumes:
+  datos-veterinaria:

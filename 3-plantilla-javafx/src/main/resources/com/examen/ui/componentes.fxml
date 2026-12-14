@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.String?>
+<?import javafx.collections.FXCollections?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ChoiceBox?>
+<?import javafx.scene.control.ColorPicker?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Slider?>
+<?import javafx.scene.control.Spinner?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Rectangle?>
+
+<!--
+  Vista de ejemplos del tema 2: binding, listeners, selección, fechas, eventos, hilos y más controles.
+  Cada tarjeta es independiente: copia la que necesites.
+-->
+<ScrollPane fx:id="raizVista" fitToWidth="true" hbarPolicy="NEVER" styleClass="contenido"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.examen.ui.ComponentesController">
+
+    <!-- fx:define: objetos que no se pintan pero se usan en el FXML (aquí, el grupo de los RadioButton) -->
+    <fx:define>
+        <ToggleGroup fx:id="grupoTalla"/>
+    </fx:define>
+
+    <content>
+        <VBox spacing="16.0" styleClass="contenido">
+            <padding>
+                <Insets top="24.0" right="32.0" bottom="24.0" left="32.0"/>
+            </padding>
+            <children>
+                <VBox spacing="2.0">
+                    <children>
+                        <Label text="Componentes" styleClass="titulo"/>
+                        <Label text="Ejemplos del tema 2 para copiar: binding, listeners, selección, fechas, eventos e hilos"
+                               styleClass="subtitulo"/>
+                    </children>
+                </VBox>
+
+                <GridPane hgap="16.0" vgap="16.0">
+                    <columnConstraints>
+                        <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0"/>
+                        <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0"/>
+                    </columnConstraints>
+                    <children>
+
+                        <!-- ===== 1. Propiedades y binding ===== -->
+                        <VBox spacing="8.0" styleClass="tarjeta" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                            <children>
+                                <Label text="1 · Propiedades y binding" styleClass="titulo-seccion"/>
+
+                                <Label text="BIND (UNIDIRECCIONAL) + LISTENER" styleClass="etiqueta"/>
+                                <HBox spacing="10.0" alignment="CENTER_LEFT">
+                                    <children>
+                                        <Slider fx:id="sldTamano" min="10" max="36" value="16" HBox.hgrow="ALWAYS"/>
+                                        <Label fx:id="lblTamano" text="16 px" minWidth="50.0"/>
+                                    </children>
+                                </HBox>
+                                <Label fx:id="lblMuestra" text="Texto de muestra"/>
+
+                                <Label text="BINDBIDIRECTIONAL (escribe en cualquiera)" styleClass="etiqueta"/>
+                                <HBox spacing="8.0">
+                                    <children>
+                                        <TextField fx:id="txtOrigen" promptText="Tu nombre" HBox.hgrow="ALWAYS"/>
+                                        <TextField fx:id="txtCopia" promptText="Copia" HBox.hgrow="ALWAYS"/>
+                                    </children>
+                                </HBox>
+                                <Label fx:id="lblSaludo" styleClass="valor"/>
+
+                                <Label text="BINDINGS.WHEN().THEN().OTHERWISE()" styleClass="etiqueta"/>
+                                <HBox spacing="10.0" alignment="CENTER_LEFT">
+                                    <children>
+                                        <CheckBox fx:id="chkActivo" text="Activar"/>
+                                        <Label fx:id="lblActivo" styleClass="valor"/>
+                                    </children>
+                                </HBox>
+                            </children>
+                        </VBox>
+
+                        <!-- ===== 2. Selección ===== -->
+                        <VBox spacing="8.0" styleClass="tarjeta" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                            <children>
+                                <Label text="2 · Selección" styleClass="titulo-seccion"/>
+
+                                <Label text="RADIOBUTTON + TOGGLEGROUP (solo uno a la vez)" styleClass="etiqueta"/>
+                                <HBox spacing="14.0">
+                                    <children>
+                                        <RadioButton fx:id="rbPequena" text="Pequeña" toggleGroup="$grupoTalla" userData="S"/>
+                                        <RadioButton text="Mediana" toggleGroup="$grupoTalla" userData="M" selected="true"/>
+                                        <RadioButton text="Grande" toggleGroup="$grupoTalla" userData="L"/>
+                                    </children>
+                                </HBox>
+
+                                <Label text="CHOICEBOX (opciones escritas en el FXML)" styleClass="etiqueta"/>
+                                <ChoiceBox fx:id="chColor" prefWidth="180.0" value="Azul">
+                                    <items>
+                                        <FXCollections fx:factory="observableArrayList">
+                                            <String fx:value="Azul"/>
+                                            <String fx:value="Rojo"/>
+                                            <String fx:value="Verde"/>
+                                        </FXCollections>
+                                    </items>
+                                </ChoiceBox>
+
+                                <Label text="LISTVIEW (selección múltiple con Ctrl)" styleClass="etiqueta"/>
+                                <ListView fx:id="lstCategorias" prefHeight="110.0"/>
+
+                                <Label fx:id="lblSeleccion" styleClass="valor" wrapText="true"/>
+                            </children>
+                        </VBox>
+
+                        <!-- ===== 3. Fechas ===== -->
+                        <VBox spacing="8.0" styleClass="tarjeta" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                            <children>
+                                <Label text="3 · Fechas (DatePicker + Spinner)" styleClass="titulo-seccion"/>
+                                <HBox spacing="10.0">
+                                    <children>
+                                        <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                                            <children>
+                                                <Label text="FECHA" styleClass="etiqueta"/>
+                                                <DatePicker fx:id="dpFecha" maxWidth="Infinity"/>
+                                            </children>
+                                        </VBox>
+                                        <VBox spacing="4.0">
+                                            <children>
+                                                <Label text="SUMAR DÍAS" styleClass="etiqueta"/>
+                                                <Spinner fx:id="spDias" prefWidth="100.0"/>
+                                            </children>
+                                        </VBox>
+                                    </children>
+                                </HBox>
+                                <Label fx:id="lblFechaInfo" styleClass="valor" wrapText="true"/>
+                                <Label fx:id="lblFechaDate" styleClass="texto-ayuda" wrapText="true"/>
+                            </children>
+                        </VBox>
+
+                        <!-- ===== 4. Eventos ===== -->
+                        <VBox spacing="8.0" styleClass="tarjeta" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                            <children>
+                                <Label text="4 · Eventos: filtro y manejador" styleClass="titulo-seccion"/>
+                                <VBox fx:id="zonaEventos" spacing="8.0" styleClass="zona-eventos">
+                                    <children>
+                                        <HBox spacing="10.0" alignment="CENTER_LEFT">
+                                            <children>
+                                                <Button fx:id="btnEvento" text="Haz clic aquí" styleClass="boton-primario"/>
+                                                <CheckBox fx:id="chkConsumir" text="consume() en el filtro"/>
+                                            </children>
+                                        </HBox>
+                                        <TextField fx:id="txtSoloNumeros" promptText="Solo deja escribir números (filtro KEY_TYPED)"/>
+                                    </children>
+                                </VBox>
+                                <ListView fx:id="lstRegistro" prefHeight="96.0" styleClass="registro"/>
+                                <Button text="Limpiar registro" onAction="#limpiarRegistro" styleClass="boton-secundario"/>
+                            </children>
+                        </VBox>
+
+                        <!-- ===== 5. Hilos ===== -->
+                        <VBox spacing="8.0" styleClass="tarjeta" GridPane.columnIndex="0" GridPane.rowIndex="2">
+                            <children>
+                                <Label text="5 · Hilos: Timeline y Task" styleClass="titulo-seccion"/>
+                                <Label text="RELOJ (TIMELINE, CADA SEGUNDO EN EL HILO DE JAVAFX)" styleClass="etiqueta"/>
+                                <Label fx:id="lblReloj" text="--:--:--" styleClass="dato-numero"/>
+                                <Label text="TAREA LARGA EN SEGUNDO PLANO (TASK)" styleClass="etiqueta"/>
+                                <HBox spacing="10.0" alignment="CENTER_LEFT">
+                                    <children>
+                                        <Button fx:id="btnTarea" text="Lanzar tarea (3 s)" onAction="#lanzarTarea"
+                                                styleClass="boton-secundario"/>
+                                        <ProgressBar fx:id="barraTarea" progress="0.0" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                    </children>
+                                </HBox>
+                                <Label fx:id="lblTarea" text="Sin lanzar" styleClass="texto-ayuda"/>
+                            </children>
+                        </VBox>
+
+                        <!-- ===== 6. Más controles ===== -->
+                        <VBox spacing="8.0" styleClass="tarjeta" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                            <children>
+                                <Label text="6 · Más controles" styleClass="titulo-seccion"/>
+                                <Label text="COLORPICKER (fill del rectángulo enlazado con bind)" styleClass="etiqueta"/>
+                                <HBox spacing="10.0" alignment="CENTER_LEFT">
+                                    <children>
+                                        <ColorPicker fx:id="selectorColor"/>
+                                        <Rectangle fx:id="rectangulo" width="80.0" height="28.0" arcWidth="10.0" arcHeight="10.0"/>
+                                    </children>
+                                </HBox>
+                                <Label text="TOGGLEBUTTON · HYPERLINK" styleClass="etiqueta"/>
+                                <HBox spacing="10.0" alignment="CENTER_LEFT">
+                                    <children>
+                                        <ToggleButton fx:id="tglNegrita" text="Negrita"/>
+                                        <Label fx:id="lblNegrita" text="Texto que cambia"/>
+                                        <Hyperlink text="Mostrar aviso" onAction="#mostrarAviso"/>
+                                    </children>
+                                </HBox>
+                                <Label text="DIÁLOGOS" styleClass="etiqueta"/>
+                                <HBox spacing="8.0">
+                                    <children>
+                                        <Button text="Pedir texto" onAction="#pedirTexto" styleClass="boton-secundario"/>
+                                        <Button text="Elegir opción" onAction="#elegirOpcion" styleClass="boton-secundario"/>
+                                        <Button text="Error" onAction="#mostrarError" styleClass="boton-peligro"/>
+                                    </children>
+                                </HBox>
+                            </children>
+                        </VBox>
+                    </children>
+                </GridPane>
+            </children>
+        </VBox>
+    </content>
+</ScrollPane>

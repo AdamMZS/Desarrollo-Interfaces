@@ -1,0 +1,247 @@
+/*
+ * Hoja de estilos (misma paleta que Cursus). Se enlaza en cada FXML con stylesheets="@estilos.css".
+ * Las 3 formas de dar estilo (tema 2): hoja externa (esta), style="..." en el nodo, o el tema por defecto (Modena).
+ * Las propiedades llevan prefijo -fx-. Selectores: .clase (styleClass), #id (fx:id), Tipo, :hover :focused :disabled.
+ */
+
+/* ===== Base ===== */
+.root {
+    -fx-font-family: "Segoe UI", "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+    -fx-font-size: 13px;
+    -fx-background-color: #eef3f3;
+}
+
+/* ===== Menú lateral ===== */
+.menu-lateral {
+    -fx-background-color: #0f1f3d;
+    -fx-padding: 28 16 16 16;
+    -fx-spacing: 6;
+}
+.logo-texto {
+    -fx-text-fill: white;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+.logo-punto { -fx-fill: #f5b400; }
+
+.menu-opcion {
+    -fx-background-color: transparent;
+    -fx-text-fill: #b8c4dc;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 9 14 9 14;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+}
+.menu-opcion:hover { -fx-background-color: #1a2d52; }
+.menu-opcion.activo {
+    -fx-background-color: #1e3a6e;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-border-color: #f5b400;
+    -fx-border-width: 0 0 0 3;
+}
+.menu-pie {
+    -fx-text-fill: #6f7f9e;
+    -fx-font-size: 10px;
+}
+
+/* ===== Contenido ===== */
+.contenido { -fx-background-color: #eef3f3; }
+.titulo {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #14213d;
+}
+.subtitulo {
+    -fx-font-size: 11px;
+    -fx-text-fill: #6b7788;
+}
+.etiqueta {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #14213d;
+}
+
+.tarjeta {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-padding: 14 16 14 16;
+    -fx-effect: dropshadow(gaussian, rgba(20,33,61,0.08), 8, 0, 0, 2);
+}
+
+/* ===== Botones ===== */
+.boton-primario, .boton-secundario, .boton-peligro {
+    -fx-background-radius: 6;
+    -fx-padding: 7 16 7 16;
+    -fx-cursor: hand;
+}
+.boton-primario {
+    -fx-background-color: #1e3a6e;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+.boton-primario:hover { -fx-background-color: #2a4d8f; }
+.boton-secundario {
+    -fx-background-color: white;
+    -fx-text-fill: #14213d;
+    -fx-border-color: #d3dbe6;
+    -fx-border-radius: 6;
+}
+.boton-secundario:hover { -fx-background-color: #f2f5f9; }
+.boton-peligro {
+    -fx-background-color: white;
+    -fx-text-fill: #c0392b;
+    -fx-border-color: #e8b4ae;
+    -fx-border-radius: 6;
+}
+.boton-peligro:hover { -fx-background-color: #fdf0ee; }
+.button:disabled { -fx-opacity: 0.45; }
+
+/* ===== Campos ===== */
+.text-field, .combo-box, .date-picker, .choice-box, .spinner {
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-border-color: #d3dbe6;
+    -fx-background-color: white;
+}
+.text-field { -fx-padding: 6 8 6 8; }
+.text-field:focused, .combo-box:focused, .date-picker:focused, .choice-box:focused {
+    -fx-border-color: #1e3a6e;
+}
+
+/* ===== Tabla ===== */
+.table-view {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-border-color: #e1e7ee;
+    -fx-border-radius: 10;
+}
+.table-view .column-header-background {
+    -fx-background-color: #f4f7fa;
+}
+.table-view .column-header, .table-view .filler {
+    -fx-background-color: #f4f7fa;
+    -fx-border-color: transparent transparent #e1e7ee transparent;
+    -fx-size: 32;
+}
+.table-view .column-header .label {
+    -fx-text-fill: #14213d;
+    -fx-font-weight: bold;
+    -fx-font-size: 11px;
+    -fx-alignment: CENTER_LEFT;
+}
+.table-row-cell { -fx-cell-size: 28; -fx-background-color: white; }
+.table-row-cell:selected { -fx-background-color: #dbe7fb; }
+.table-cell { -fx-text-fill: #14213d; -fx-alignment: CENTER_LEFT; }
+.table-row-cell:selected .table-cell { -fx-text-fill: #14213d; }
+
+/* Chips de categoría (se asignan desde el cell factory de colCategoria) */
+.categoria-INFORMATICA  { -fx-background-color: #dbe7fb; -fx-text-fill: #1e3a6e; -fx-font-weight: bold; }
+.categoria-HOGAR        { -fx-background-color: #fdebc8; -fx-text-fill: #9a6200; -fx-font-weight: bold; }
+.categoria-DEPORTE      { -fx-background-color: #d9f1df; -fx-text-fill: #1f7a3a; -fx-font-weight: bold; }
+.categoria-LIBROS       { -fx-background-color: #e6ddfa; -fx-text-fill: #5a38b0; -fx-font-weight: bold; }
+.categoria-ALIMENTACION { -fx-background-color: #fbdcdc; -fx-text-fill: #b3261e; -fx-font-weight: bold; }
+
+/* ===== Formularios ===== */
+.titulo-seccion {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #14213d;
+}
+.texto-error {
+    -fx-text-fill: #b3261e;
+    -fx-font-size: 11px;
+}
+.texto-ayuda {
+    -fx-text-fill: #6b7788;
+    -fx-font-size: 10px;
+}
+/* Campo con error: lo pone Campos.marcar(campo, true) */
+.campo-error, .campo-error:focused {
+    -fx-border-color: #b3261e;
+    -fx-border-width: 1.5;
+}
+.text-area {
+    -fx-background-color: white;
+    -fx-background-radius: 6;
+    -fx-border-color: #d3dbe6;
+    -fx-border-radius: 6;
+}
+.text-area .content { -fx-background-color: white; -fx-background-radius: 6; }
+.text-area:focused { -fx-border-color: #1e3a6e; }
+.check-box, .radio-button { -fx-text-fill: #14213d; }
+
+/* ===== Login ===== */
+.login-fondo { -fx-background-color: #0f1f3d; }
+.login-tarjeta {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-padding: 32;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.35), 24, 0, 0, 6);
+}
+
+/* ===== Detalle ===== */
+.scroll-pane { -fx-background-color: transparent; -fx-padding: 0; }
+.scroll-pane > .viewport { -fx-background-color: #eef3f3; }
+.boton-volver {
+    -fx-background-color: transparent;
+    -fx-text-fill: #1e3a6e;
+    -fx-font-size: 11px;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+.boton-volver:hover { -fx-underline: true; }
+.valor {
+    -fx-text-fill: #14213d;
+    -fx-font-size: 12px;
+}
+.pildora {
+    -fx-background-radius: 10;
+    -fx-padding: 2 8 2 8;
+    -fx-font-size: 10px;
+}
+
+/* ===== Tabla: extras ===== */
+.table-row-cell:odd { -fx-background-color: #f6f8fa; }
+.table-row-cell:odd:selected,
+.table-row-cell:selected { -fx-background-color: #dbe7fb; }
+.table-cell.categoria-INFORMATICA, .table-cell.categoria-HOGAR, .table-cell.categoria-DEPORTE,
+.table-cell.categoria-LIBROS, .table-cell.categoria-ALIMENTACION {
+    -fx-background-radius: 4;
+    -fx-background-insets: 3 6 3 0;
+}
+.columna-numero { -fx-alignment: CENTER_RIGHT; }
+.stock-bajo { -fx-text-fill: #b3261e; -fx-font-weight: bold; }
+
+/* ===== Estadísticas ===== */
+.dato-numero {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1e3a6e;
+}
+.chart { -fx-padding: 4; }
+.chart-title { -fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #14213d; }
+.chart-legend { -fx-background-color: transparent; }
+.default-color0.chart-bar { -fx-bar-fill: #1e3a6e; }
+
+/* ===== Componentes ===== */
+.registro {
+    -fx-font-family: "Consolas", "DejaVu Sans Mono", monospace;
+    -fx-font-size: 11px;
+}
+.zona-eventos {
+    -fx-background-color: #f4f7fa;
+    -fx-border-color: #b8c4dc;
+    -fx-border-style: segments(6, 4);
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 14;
+}
+.progress-bar > .bar { -fx-background-color: #1e3a6e; -fx-background-insets: 0; -fx-background-radius: 4; }
+.slider .thumb { -fx-background-color: #1e3a6e; }
+.tooltip { -fx-background-color: #14213d; -fx-text-fill: white; -fx-font-size: 11px; }
+
+/* Barra de menús */
+.menu-bar { -fx-background-color: white; -fx-border-color: transparent transparent #e1e7ee transparent; }
+.usuario { -fx-text-fill: white; -fx-font-weight: bold; }
+.logo-imagen { -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 6, 0, 0, 1); }

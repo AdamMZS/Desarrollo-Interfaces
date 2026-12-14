@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- StackPane centra a su hijo. La tarjeta lleva maxWidth/maxHeight="-Infinity" (= USE_PREF_SIZE) para no estirarse. -->
+<StackPane prefHeight="520.0" prefWidth="760.0" styleClass="login-fondo"
+           stylesheets="@estilos.css"
+           xmlns="http://javafx.com/javafx/21"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.examen.ui.LoginController">
+    <children>
+        <VBox alignment="CENTER_LEFT" spacing="8.0" prefWidth="320.0"
+              maxWidth="-Infinity" maxHeight="-Infinity" styleClass="login-tarjeta">
+            <children>
+                <ImageView fitHeight="56.0" fitWidth="56.0" preserveRatio="true">
+                    <image>
+                        <Image url="@img/logo.png"/>
+                    </image>
+                </ImageView>
+                <Label text="Inventario" styleClass="titulo"/>
+                <Label text="Inicia sesión para continuar" styleClass="subtitulo">
+                    <VBox.margin>
+                        <Insets bottom="10.0"/>
+                    </VBox.margin>
+                </Label>
+
+                <Label text="USUARIO" styleClass="etiqueta"/>
+                <TextField fx:id="txtUsuario" promptText="Tu usuario"/>
+
+                <Label text="CONTRASEÑA" styleClass="etiqueta"/>
+                <PasswordField fx:id="txtPassword" promptText="Tu contraseña" onAction="#entrar"/>
+
+                <Label fx:id="lblError" styleClass="texto-error" wrapText="true"/>
+
+                <!-- defaultButton: se pulsa con Enter -->
+                <Button fx:id="btnEntrar" text="Entrar" defaultButton="true" onAction="#entrar"
+                        maxWidth="Infinity" styleClass="boton-primario"/>
+                <Label text="Prueba: admin / 1234" styleClass="texto-ayuda"/>
+            </children>
+        </VBox>
+    </children>
+</StackPane>

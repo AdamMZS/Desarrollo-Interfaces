@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+
+<BorderPane minHeight="300.0" minWidth="300.0" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cesur.dam.inventarioappg1.controllers.LoginController">
+   <center>
+      <VBox alignment="CENTER" spacing="10.0">
+         <children>
+            <Label text="Bienvenido a InventarioAPPG1">
+               <font>
+                  <Font size="20.0" />
+               </font>
+               <VBox.margin>
+                  <Insets bottom="10.0" />
+               </VBox.margin>
+            </Label>
+            <TextField fx:id="txtUser" maxWidth="260.0" promptText="Usuario" />
+            <PasswordField fx:id="txtPassword" maxWidth="260.0" onAction="#login" promptText="Contraseña" />
+            <Label fx:id="lblError" textFill="#c0392b" wrapText="true" />
+            <Button defaultButton="true" mnemonicParsing="false" onAction="#login" text="Login">
+               <padding>
+                  <Insets bottom="10.0" left="20.0" right="20.0" top="10.0" />
+               </padding>
+            </Button>
+         </children>
+      </VBox>
+   </center>
+</BorderPane>

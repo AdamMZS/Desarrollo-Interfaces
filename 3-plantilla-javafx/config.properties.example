@@ -1,0 +1,3 @@
+db.url=jdbc:mysql://localhost:3319/inventario
+db.usuario=dam
+db.password=dam

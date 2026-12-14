@@ -1,0 +1,2479 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apuntes Interfaces · Desarrollo de Interfaces</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,600;8..144,800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<style>
+/* VOICE: el mismo cuaderno de estudio que los apuntes de PMDM: claro, práctico, sin adornos.
+   IDEA: la guía de un IDE: índice a la izquierda, ficha numerada por tema, código listo para copiar.
+   PICTURE: la banda azul marino con el buscador y el progreso de repaso es lo primero que se ve.
+   COLOUR and TYPE: azul marino #0f1f3d y ámbar #f5b400 (la paleta de Cursus), papel blanco; Roboto Flex + JetBrains Mono.
+   LAYOUT: barra superior con buscador; índice fijo a la izquierda en pantallas anchas; fichas a la derecha. */
+:root{color-scheme:light dark;--bg:light-dark(#f5f7f9,#0d151b);--card:light-dark(#ffffff,#141f27);--ink:light-dark(#122230,#e5edf2);--mute:light-dark(#5a6a76,#9cafbc);--line:light-dark(#dde5eb,#233340);--band:#0f1f3d;--acc:#f5b400;--accInk:light-dark(#8a5a00,#ffcf4d);--mark:light-dark(#fff2a8,#5b5200)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:86px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Roboto Flex",system-ui,sans-serif;overflow-x:clip}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+a{color:var(--accInk)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:10;background:var(--band);color:#fff;padding:12px max(3vw,14px);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;box-shadow:0 2px 10px rgb(0 0 0/.25)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:.2px;white-space:nowrap}
+.bot{width:30px;height:30px;flex:none}
+.search{flex:1 1 260px;display:flex;align-items:center;gap:8px;background:rgb(255 255 255/.1);border:1px solid rgb(255 255 255/.18);border-radius:10px;padding:0 10px}
+.search input{flex:1;background:none;border:0;color:#fff;font:16px "Roboto Flex",sans-serif;height:42px;outline:none}
+.search input::placeholder{color:#b6cad8}
+.search:focus-within{border-color:var(--acc)}
+.hits{font-size:13px;color:#b6cad8;white-space:nowrap}
+kbd{font:12px "JetBrains Mono",monospace;border:1px solid rgb(255 255 255/.35);border-radius:4px;padding:1px 5px;color:#d8e4ec}
+.prog{display:flex;align-items:center;gap:10px;font-size:14px;white-space:nowrap}
+.bar{width:120px;height:8px;border-radius:8px;background:rgb(255 255 255/.15);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.tbtn{background:none;border:1px solid rgb(255 255 255/.3);color:#fff;border-radius:8px;min-height:36px;padding:0 12px;font:14px "Roboto Flex",sans-serif;cursor:pointer}
+.tbtn[aria-pressed=true]{background:var(--acc);color:#0f1f3d;border-color:var(--acc);font-weight:600}
+.tbtn:focus-visible,.copy:focus-visible,.chk input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+<div class="top">
+  <div class="brand"><svg class="bot" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="8" width="40" height="30" rx="5" fill="#f5b400"/><rect x="4" y="8" width="12" height="30" rx="5" fill="#ffcf4d"/><rect x="20" y="14" width="18" height="4" rx="2" fill="#0f1f3d"/><rect x="20" y="22" width="18" height="10" rx="2" fill="#0f1f3d" opacity=".55"/><rect x="18" y="40" width="12" height="3" rx="1.5" fill="#f5b400"/></svg>Apuntes Interfaces</div>
+  <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="#b6cad8" stroke-width="2"/><path d="M20 20l-4-4" stroke="#b6cad8" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Buscar: usabilidad, mockup, binding, ToggleGroup…" autocomplete="off" aria-label="Buscar en los apuntes"><span class="hits" id="hits"><kbd>/</kbd></span></label>
+  <div class="prog"><span id="pt">0 / 39 repasados</span><span class="bar"><i id="pb"></i></span></div>
+  <button class="tbtn" id="pend" aria-pressed="false">Solo pendientes</button>
+</div>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1fr);max-width:1240px;margin:0 auto;padding:0 max(3vw,14px) 60px;gap:28px}
+@media(min-width:900px){.wrap{grid-template-columns:270px minmax(0,1fr)}}
+.side{display:none}
+@media(min-width:900px){.side{display:block;position:sticky;top:78px;align-self:start;max-height:calc(100vh - 90px);overflow:auto;padding:18px 4px 18px 0}}
+.grp{margin:16px 0 6px;font-size:13px;font-weight:700;color:var(--mute)}
+.side ol{list-style:none;margin:0;padding:0}
+.side a{display:flex;gap:8px;align-items:baseline;padding:5px 8px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:14px;line-height:1.35}
+.side a:hover{background:var(--card)}
+.side a.on{background:var(--card);box-shadow:inset 3px 0 0 var(--acc)}
+.side a.hide{display:none}
+.num{flex:none;width:22px;text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.t{flex:1}
+.ok{flex:none;width:16px;height:16px}
+.side a.done .ok::before{content:"✓";color:var(--accInk);font-weight:800}
+.side a.done .t{color:var(--mute)}
+.mnav{margin-top:18px}
+@media(min-width:900px){.mnav{display:none}}
+.mnav summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;padding:0 14px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.mnav .side{display:block;position:static;max-height:none;overflow:visible;padding:0}
+.mnav .inner{padding:6px 10px;background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px}
+</style>
+<div class="wrap">
+<nav class="side" id="side" aria-label="Índice">
+<p class="grp">Tema 1 · Diseño centrado en el usuario</p><ol>
+<li><a href="#s-1" data-n="1"><span class="num">1</span><span class="t">Qué es una interfaz de usuario</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-2" data-n="2"><span class="num">2</span><span class="t">Evolución: CLI → GUI (WIMP) → NUI</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-3" data-n="3"><span class="num">3</span><span class="t">Arquitectura por capas y MVC</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-4" data-n="4"><span class="num">4</span><span class="t">UX, UI, metáforas y componentes</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-5" data-n="5"><span class="num">5</span><span class="t">El paradigma DCU</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-6" data-n="6"><span class="num">6</span><span class="t">Tipologías de usuario</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-7" data-n="7"><span class="num">7</span><span class="t">Métodos y documentación del DCU</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-8" data-n="8"><span class="num">8</span><span class="t">Usabilidad y accesibilidad</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-9" data-n="9"><span class="num">9</span><span class="t">Arquitectura de la información, simplicidad y evitar fallos</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-10" data-n="10"><span class="num">10</span><span class="t">Anatomía y layout de una interfaz</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-11" data-n="11"><span class="num">11</span><span class="t">Guía de estilo: colores, tipografía, iconos</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-12" data-n="12"><span class="num">12</span><span class="t">Prototipado: wireframe, mockup, prototipo</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-13" data-n="13"><span class="num">13</span><span class="t">Estilos y tendencias de diseño</span><span class="ok" aria-hidden="true"></span></a></li>
+</ol>
+<p class="grp">Tema 2 · JavaFX (teoría)</p><ol>
+<li><a href="#s-14" data-n="14"><span class="num">14</span><span class="t">JavaFX: qué es y módulos</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-15" data-n="15"><span class="num">15</span><span class="t">MVC, Stage/Scene y FXML</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-16" data-n="16"><span class="num">16</span><span class="t">Arquitectura en tres capas y buenas prácticas</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-17" data-n="17"><span class="num">17</span><span class="t">Eventos, propiedades y binding</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-18" data-n="18"><span class="num">18</span><span class="t">Controles, listas y tablas</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-19" data-n="19"><span class="num">19</span><span class="t">CSS, ventanas, multimedia y tareas</span><span class="ok" aria-hidden="true"></span></a></li>
+</ol>
+<p class="grp">Práctica · cómo se hace (PracticasFX + VeterinariaFX)</p><ol>
+<li><a href="#s-20" data-n="20"><span class="num">20</span><span class="t">El mapa: qué es cada pieza y en qué orden se hace</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-21" data-n="21"><span class="num">21</span><span class="t">Navegación y pasar datos a otra pantalla</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-22" data-n="22"><span class="num">22</span><span class="t">Login</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-23" data-n="23"><span class="num">23</span><span class="t">Tabla: mostrar datos</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-24" data-n="24"><span class="num">24</span><span class="t">Formulario: alta y edición con el mismo FXML</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-25" data-n="25"><span class="num">25</span><span class="t">Borrar con confirmación y botones desactivados</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-26" data-n="26"><span class="num">26</span><span class="t">Buscar y filtrar en vivo</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-27" data-n="27"><span class="num">27</span><span class="t">Base de datos: JDBC, Hibernate y config.properties</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-28" data-n="28"><span class="num">28</span><span class="t">Atajos y usabilidad que se notan</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-29" data-n="29"><span class="num">29</span><span class="t">Errores que te han salido y cómo leerlos</span><span class="ok" aria-hidden="true"></span></a></li>
+</ol>
+<p class="grp">Ejercicio resuelto · InventarioApp ampliada (H1–H8)</p><ol>
+<li><a href="#s-30" data-n="30"><span class="num">30</span><span class="t">El ejercicio: qué se pide y cómo está montado</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-31" data-n="31"><span class="num">31</span><span class="t">H1–H3: colores, borrar y editar</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-32" data-n="32"><span class="num">32</span><span class="t">H4–H5: filtros y estilos en todas las pantallas</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-33" data-n="33"><span class="num">33</span><span class="t">H6: ventana modal</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-34" data-n="34"><span class="num">34</span><span class="t">H7: pestañas (TabPane) y gráficos</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-35" data-n="35"><span class="num">35</span><span class="t">H8: Timeline y Task (hilos)</span><span class="ok" aria-hidden="true"></span></a></li>
+</ol>
+<p class="grp">Para el examen</p><ol>
+<li><a href="#s-36" data-n="36"><span class="num">36</span><span class="t">Examen con IA: cómo trabajar</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-37" data-n="37"><span class="num">37</span><span class="t">Commits: tipo(ámbito): descripción</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-38" data-n="38"><span class="num">38</span><span class="t">Preguntas de repaso (respuesta corta)</span><span class="ok" aria-hidden="true"></span></a></li>
+<li><a href="#s-39" data-n="39"><span class="num">39</span><span class="t">El día del examen: orden de trabajo</span><span class="ok" aria-hidden="true"></span></a></li>
+</ol>
+</nav>
+
+<main>
+<style>
+.hero{padding:26px 0 6px}
+.hero h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 10px;font-weight:800;text-wrap:balance}
+.hero p{max-width:68ch;margin:6px 0;color:var(--mute)}
+.hero blockquote{margin:12px 0 0;padding:10px 14px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.hero blockquote p{margin:0;color:var(--ink)}
+</style>
+<div class="hero">
+  <h1>Desarrollo de Interfaces: todo para el examen</h1>
+  <p>Tema 1 (Diseño Centrado en el Usuario) y Tema 2 (JavaFX) resumidos de los apuntes del profe, con lo que
+se hace en JavaFX al lado de cada concepto; la <strong>práctica</strong> paso a paso (PracticasFX y VeterinariaFX) y el
+<strong>ejercicio resuelto</strong> de InventarioApp ampliada: ventana modal, pestañas, gráficos, Timeline y Task. Todo el código está probado.
+La chuleta completa está en <strong>2-para-el-examen/CHULETA-JAVAFX.md</strong>.</p>
+<blockquote>
+<p>Busca con <kbd style="color:inherit;border-color:var(--line)">/</kbd> o con el buscador de arriba. Al final: cómo trabajar con la IA, los commits <code>tipo(ámbito): descripción</code>, preguntas de repaso y el orden de trabajo.</p>
+</blockquote>
+</div>
+<details class="mnav"><summary>Índice de apartados</summary><div class="inner side side-m" id="sidem"></div></details>
+
+<style>
+.sec{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:22px;overflow:hidden}
+.sec.hide{display:none}
+.sh{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:16px clamp(16px,3vw,26px);border-bottom:1px solid var(--line)}
+.sn{flex:none;width:38px;height:38px;border-radius:10px;background:var(--band);color:var(--acc);display:grid;place-items:center;font-weight:800;font-variant-numeric:tabular-nums}
+.sh h2{flex:1 1 240px;margin:0;font-size:clamp(20px,2.4vw,26px);line-height:1.2;font-weight:800;text-wrap:balance}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);cursor:pointer;min-height:44px;white-space:nowrap}
+.chk input{width:20px;height:20px;accent-color:#d99a00;cursor:pointer}
+.sec.done .sn{background:var(--acc);color:var(--band)}
+.sb{padding:6px clamp(16px,3vw,26px) 20px;max-width:100%}
+.sb p,.sb li{max-width:75ch}
+.sb h3{font-size:18px;margin:22px 0 8px}
+.sb code{background:light-dark(#eef2f5,#1b2a35);padding:1px 5px;border-radius:5px;font-size:.88em;overflow-wrap:anywhere}
+.sb blockquote{margin:14px 0;padding:10px 14px;border-left:4px solid var(--acc);background:light-dark(#fff6dc,#2a2414);border-radius:0 10px 10px 0}
+.sb blockquote p{margin:0}
+.code{position:relative;margin:14px 0}
+.sb pre{margin:0;border-radius:12px;padding:16px 16px 14px;overflow-x:auto;background:#1f2430;color:#e3e8ef;font-size:13.5px;line-height:1.55}
+.sb pre code{background:none;color:inherit;padding:0;font-size:inherit;overflow-wrap:normal;white-space:pre}
+.sb pre code.hljs{background:none;padding:0}
+.copy{position:absolute;top:8px;right:8px;min-height:32px;padding:0 10px;border-radius:8px;border:1px solid #3b4556;background:#2a3140;color:#dfe7ee;font:13px "Roboto Flex",sans-serif;cursor:pointer;opacity:.9}
+.copy.ok{background:var(--acc);color:var(--band);border-color:var(--acc)}
+.tw{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:10px}
+.sb table{border-collapse:collapse;width:100%;font-size:14.5px}
+.sb th,.sb td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.sb th{background:light-dark(#eff4f7,#18262f);font-weight:700}
+.sb tr:last-child td{border-bottom:0}
+mark{background:var(--mark);color:inherit;border-radius:3px}
+.empty{display:none;margin-top:30px;padding:24px;text-align:center;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:14px}
+.foot{margin-top:30px;font-size:13px;color:var(--mute)}
+@media(max-width:600px){.top{position:static}html{scroll-padding-top:12px}.sb pre{font-size:12.5px}.sb table{font-size:13px}.prog .bar{width:70px}}
+</style>
+<section class="sec" id="s-1" data-n="1">
+<header class="sh"><span class="sn">1</span><h2>Qué es una interfaz de usuario</h2>
+<label class="chk"><input type="checkbox" data-n="1"> Repasado</label></header>
+<div class="sb"><p>Una <strong>aplicación</strong> es un programa diseñado para realizar una función útil para un usuario.
+Se clasifican <strong>según el soporte</strong> (escritorio, servidor, móvil, web) y <strong>según la utilidad</strong>
+(empresariales, utilidades, mensajería, sociales, juegos…).</p>
+<p>La <strong>interfaz de usuario</strong> es el medio con el que una persona se comunica con una herramienta, máquina o
+dispositivo. Es el espacio que permite comunicarse a dos sistemas y hace de <strong>traductor entre persona y
+máquina</strong>. Existe más allá de las pantallas: un pomo, un volante o un martillo también son interfaces.</p>
+<p><strong>Dos niveles de la interfaz:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Nivel</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Físico</strong></td>
+<td>Se adapta al cuerpo (manos, ojos, oídos)</td>
+</tr>
+<tr>
+<td><strong>Cognitivo</strong></td>
+<td>Traduce las intenciones del usuario en comandos</td>
+</tr>
+</tbody>
+</table>
+<p>Y en los dos sentidos: la interfaz <strong>devuelve feedback</strong> visual, sonoro o háptico.</p>
+<blockquote>
+<p>En JavaFX: el feedback es el <code>Alert</code> tras guardar, el borde rojo del campo con error, la barra de estado,
+el botón que se desactiva…</p>
+</blockquote>
+</div></section>
+<section class="sec" id="s-2" data-n="2">
+<header class="sh"><span class="sn">2</span><h2>Evolución: CLI → GUI (WIMP) → NUI</h2>
+<label class="chk"><input type="checkbox" data-n="2"> Repasado</label></header>
+<div class="sb"><table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Cómo es</th>
+<th>Puntos clave</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CLI</strong> (Command Line Interface)</td>
+<td>Intercambio de cadenas de texto</td>
+<td>Hay que memorizar la sintaxis exacta. Rápido para expertos, inaccesible para novatos</td>
+</tr>
+<tr>
+<td><strong>GUI</strong> (Graphical User Interface)</td>
+<td>Metáforas visuales del mundo real (papelera, carpetas)</td>
+<td>Modelo <strong>WIMP</strong>: <em>Windows, Icons, Menus, Pointer</em>. Se aprende <strong>explorando</strong></td>
+</tr>
+<tr>
+<td><strong>NUI</strong> (Natural User Interface)</td>
+<td>El dedo o la voz sustituyen al ratón</td>
+<td>Táctiles, gestuales, de voz (<strong>VUI</strong>) y biométricas. La interacción se vuelve invisible</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Comparativa</strong> (la tabla del tema):</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>CLI</th>
+<th>GUI</th>
+<th>NUI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Entrada</td>
+<td>Teclado</td>
+<td>Ratón</td>
+<td>Voz, tacto</td>
+</tr>
+<tr>
+<td>Curva de aprendizaje</td>
+<td>Muy alta</td>
+<td>Media</td>
+<td>Muy baja</td>
+</tr>
+<tr>
+<td>Carga cognitiva</td>
+<td>Alta</td>
+<td>Media</td>
+<td>Baja</td>
+</tr>
+</tbody>
+</table>
+</div></section>
+<section class="sec" id="s-3" data-n="3">
+<header class="sh"><span class="sn">3</span><h2>Arquitectura por capas y MVC</h2>
+<label class="chk"><input type="checkbox" data-n="3"> Repasado</label></header>
+<div class="sb"><p><strong>Arquitectura por capas:</strong> separar el programa en piezas independientes. Evita el caos y facilita el
+mantenimiento. Cada capa tiene <strong>una única responsabilidad</strong> y la comunicación va <strong>en una sola dirección</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Capa</th>
+<th>Responsabilidad</th>
+<th>En la plantilla</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Presentación</strong> (front-end)</td>
+<td>Captura eventos y muestra datos</td>
+<td>FXML + <code>*Controller</code></td>
+</tr>
+<tr>
+<td><strong>Negocio</strong></td>
+<td>Lógica, cálculos y reglas</td>
+<td><code>ProductoService</code></td>
+</tr>
+<tr>
+<td><strong>Datos</strong> (back-end)</td>
+<td>Repositorios y base de datos</td>
+<td><code>ProductoDAO</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Patrón MVC</strong> (Modelo · Vista · Controlador), el flujo:</p>
+<ol>
+<li>El usuario pulsa un botón (<strong>vista</strong>).</li>
+<li>El <strong>controlador</strong> recibe la petición.</li>
+<li>Consulta al <strong>modelo</strong>.</li>
+<li>Devuelve la vista actualizada.</li>
+</ol>
+</div></section>
+<section class="sec" id="s-4" data-n="4">
+<header class="sh"><span class="sn">4</span><h2>UX, UI, metáforas y componentes</h2>
+<label class="chk"><input type="checkbox" data-n="4"> Repasado</label></header>
+<div class="sb"><p><strong>UX (experiencia de usuario):</strong> cómo se <strong>siente</strong> una persona al usar un sistema. Abarca facilidad de uso,
+accesibilidad y satisfacción; incluye diseño visual, arquitectura de la información, interacción y
+funcionalidad. Una buena UX influye en la percepción, la fidelidad y la recomendación; una mala lleva a la
+frustración y al abandono.</p>
+<p><strong>UI (interfaz de usuario):</strong> la parte <strong>visual e interactiva</strong> (pantallas, botones, colores). UX y UI no se
+enfrentan: <strong>se complementan</strong> (UI es una parte de la UX).</p>
+<p><strong>Metáfora de interfaz:</strong> elementos que aprovechan lo que el usuario ya conoce de otro ámbito para que sepa
+rápido cómo usarlos. Ejemplos: escritorio, carpeta, cesta de la compra, papelera, lupa para buscar, casa para
+inicio, tijeras para cortar, disquete para guardar, reloj para historial, lápiz para editar.</p>
+<p><strong>Componente de interfaz:</strong> bloque reutilizable con <strong>aspecto visual y comportamiento</strong>, que gestiona sus
+propios datos. Ejemplos: botones, campos de texto, checkboxes, radio buttons, menús desplegables, listas,
+scrollbars, etiquetas, pestañas, diálogos, barras de herramientas, iconos, barras de progreso, sliders,
+group boxes, tree views, tablas, calendarios, pop-ups, barras de menú y de estado.</p>
+<table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Ejemplos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Atómicos</strong></td>
+<td>botones, etiquetas, campos de texto, tablas</td>
+</tr>
+<tr>
+<td><strong>Compuestos</strong></td>
+<td>tarjetas, formularios, menús de navegación</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Reactividad:</strong> componentes suscritos a cambios de datos (en JavaFX: propiedades + binding).</li>
+<li><strong>Micro-MVC:</strong> cada componente tiene su modelo, su vista y su controlador.</li>
+</ul>
+</div></section>
+<section class="sec" id="s-5" data-n="5">
+<header class="sh"><span class="sn">5</span><h2>El paradigma DCU</h2>
+<label class="chk"><input type="checkbox" data-n="5"> Repasado</label></header>
+<div class="sb"><p><strong>Diseño Centrado en el Usuario:</strong> el software se adapta a las personas (no al revés). Antes de programar
+hay que <strong>investigar al usuario</strong>, y todas las decisiones se guían por necesidades reales.</p>
+<p><strong>Fundamentos del DCU:</strong></p>
+<ol>
+<li><strong>Usuario como eje central:</strong> las decisiones se basan en sus necesidades, expectativas y limitaciones.</li>
+<li><strong>Iteración continua:</strong> se prueba y se ajusta el diseño a lo largo de todo el proceso.</li>
+<li><strong>Participación activa de los usuarios:</strong> desde la investigación inicial hasta la evaluación final.</li>
+<li><strong>Contexto de uso:</strong> cómo, dónde y con qué dispositivos interactúan.</li>
+</ol>
+<p><strong>Metodologías ágiles:</strong> desarrollo <strong>iterativo e incremental</strong>; requisitos y soluciones evolucionan con el
+tiempo; equipos <strong>autoorganizados y multidisciplinares</strong>; decisiones internas y a corto plazo. Encajan con el
+DCU porque cada iteración se puede probar con usuarios.</p>
+</div></section>
+<section class="sec" id="s-6" data-n="6">
+<header class="sh"><span class="sn">6</span><h2>Tipologías de usuario</h2>
+<label class="chk"><input type="checkbox" data-n="6"> Repasado</label></header>
+<div class="sb"><table>
+<thead>
+<tr>
+<th>Usuario</th>
+<th>Qué necesita</th>
+<th>Cómo se hace en JavaFX</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Administrador</strong></td>
+<td>Control total, tablas y filtros avanzados</td>
+<td><code>TableView</code> + <code>FilteredList</code>, menú contextual, exportar</td>
+</tr>
+<tr>
+<td><strong>Usuario final</strong></td>
+<td>Interfaz limpia, guiada, sin complicaciones</td>
+<td>Pocos botones, <code>promptText</code>, validación clara</td>
+</tr>
+<tr>
+<td><strong>Roles especializados</strong></td>
+<td>Tareas repetitivas, entrada rápida</td>
+<td><code>defaultButton</code>, orden de tabulación, atajos</td>
+</tr>
+<tr>
+<td><strong>Principiante</strong></td>
+<td>Pasos guiados, ayuda contextual, deshacer</td>
+<td><code>Tooltip</code>, confirmaciones, editar sobre copia (cancelar)</td>
+</tr>
+<tr>
+<td><strong>Experto</strong></td>
+<td>Atajos de teclado, personalización, alta densidad</td>
+<td>Aceleradores (<code>Ctrl+1</code>…), tema oscuro, tablas densas</td>
+</tr>
+</tbody>
+</table>
+</div></section>
+<section class="sec" id="s-7" data-n="7">
+<header class="sh"><span class="sn">7</span><h2>Métodos y documentación del DCU</h2>
+<label class="chk"><input type="checkbox" data-n="7"> Repasado</label></header>
+<div class="sb"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Historias de usuario</strong></td>
+<td>Descripciones breves desde la perspectiva del usuario, centradas en el <strong>valor</strong></td>
+</tr>
+<tr>
+<td><strong>Escenarios y tareas</strong></td>
+<td>Cómo interactúan los usuarios con la aplicación para lograr objetivos</td>
+</tr>
+<tr>
+<td><strong>Customer / User journey</strong></td>
+<td>Recorrido completo (antes, durante, después): acciones, pensamientos y emociones en cada paso; detecta <strong>puntos de fricción</strong></td>
+</tr>
+<tr>
+<td><strong>Prototipado interactivo</strong></td>
+<td>Figma, Adobe XD, Balsamiq: validar ideas antes de programarlas</td>
+</tr>
+<tr>
+<td><strong>Pruebas de usabilidad</strong></td>
+<td>Observar la interacción, grabar sesiones, tests remotos</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Formato de una historia de usuario:</strong> <em>Como [tipo de usuario], quiero [acción] para [beneficio].</em></p>
+<blockquote>
+<p>Como usuario, quiero poder buscar productos por nombre para encontrar fácilmente lo que estoy buscando.
+Como administrador, quiero poder generar reportes de ventas para analizar el desempeño de la tienda.</p>
+</blockquote>
+<p><strong>Documentación a generar</strong> (lista del tema, ojo que la pueden preguntar):</p>
+<ol>
+<li>Objetivo de la aplicación (la necesidad).</li>
+<li>Descripción de los usuarios.</li>
+<li>Historias de usuario.</li>
+<li>Inventario de vistas.</li>
+<li>Prototipo interactivo de bajo nivel.</li>
+<li>Diseño de alto nivel.</li>
+<li>Plan de pruebas para validar las historias de usuario.</li>
+</ol>
+</div></section>
+<section class="sec" id="s-8" data-n="8">
+<header class="sh"><span class="sn">8</span><h2>Usabilidad y accesibilidad</h2>
+<label class="chk"><input type="checkbox" data-n="8"> Repasado</label></header>
+<div class="sb"><p><strong>Usabilidad:</strong> grado en que un producto puede ser usado por <strong>usuarios específicos</strong> para alcanzar
+<strong>objetivos concretos</strong> con <strong>efectividad, eficiencia y satisfacción</strong> en un <strong>contexto de uso</strong> determinado.</p>
+<table>
+<thead>
+<tr>
+<th>Concepto</th>
+<th>Pregunta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Efectividad</td>
+<td>¿Consigue hacer la tarea?</td>
+</tr>
+<tr>
+<td>Eficiencia</td>
+<td>¿Con cuánto esfuerzo y tiempo?</td>
+</tr>
+<tr>
+<td>Satisfacción</td>
+<td>¿Le ha resultado agradable?</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Cómo se mide:</strong></p>
+<ul>
+<li><strong>Tests de usuario:</strong> observación y métricas (tiempo, errores, tareas completadas).</li>
+<li><strong>Evaluación heurística:</strong> expertos revisan la interfaz contra <strong>los 10 principios</strong> (heurísticas de Nielsen):</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Principio</th>
+<th>Ejemplo en JavaFX</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Visibilidad del estado del sistema</td>
+<td><code>ProgressBar</code>, contador &quot;8 productos&quot;, opción activa del menú</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Relación con el mundo real</td>
+<td>Textos del usuario, iconos reconocibles, fechas dd/MM/yyyy</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Control y libertad</td>
+<td>Cancelar, Volver, Esc, editar sobre una copia</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Consistencia y estándares</td>
+<td>Mismo botón primario en todas las vistas (CSS)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Prevención de errores</td>
+<td>Botón desactivado, <code>TextFormatter</code>, confirmar antes de borrar</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Reconocer mejor que recordar</td>
+<td><code>ComboBox</code> en vez de escribir, <code>promptText</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Flexibilidad y eficiencia</td>
+<td>Atajos de teclado, doble clic</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Diseño estético y minimalista</td>
+<td>Solo lo necesario, espacio en blanco</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Ayudar a reconocer y recuperarse de errores</td>
+<td>Mensaje claro junto al campo en rojo</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Ayuda y documentación</td>
+<td><code>Tooltip</code>, menú Ayuda</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Accesibilidad:</strong> diseñar para que <strong>todos</strong> puedan usar la app, incluida discapacidad <strong>visual, auditiva,
+motriz o cognitiva</strong>. No es opcional: es un <strong>requisito fundamental</strong>, y lo accesible ayuda a todos.
+En JavaFX: contraste suficiente, no depender solo del color, todo usable con teclado, textos que se
+puedan agrandar, <code>Tooltip</code>/<code>accessibleText</code>.</p>
+</div></section>
+<section class="sec" id="s-9" data-n="9">
+<header class="sh"><span class="sn">9</span><h2>Arquitectura de la información, simplicidad y evitar fallos</h2>
+<label class="chk"><input type="checkbox" data-n="9"> Repasado</label></header>
+<div class="sb"><p><strong>Arquitectura de la información:</strong> organizar, clasificar, ordenar, estructurar y describir los contenidos
+para que el usuario encuentre lo que necesita con el <strong>menor esfuerzo</strong> posible.</p>
+<p><strong>Simplicidad · principio KISS</strong> (<em>Keep It Simple, Stupid</em>): los sistemas funcionan mejor simples que
+complejos; la complejidad accidental se evita. <strong>Menos es más:</strong> cada elemento ocupa carga cognitiva, el
+espacio en blanco descansa el ojo, se elimina lo que no ayuda a la tarea.</p>
+<p><strong>Evitar fallos:</strong> no podemos impedir que el usuario se equivoque, pero sí <strong>prevenir</strong> y ofrecer
+<strong>soluciones</strong> cuando ocurra.</p>
+<p><strong>Diseño defensivo:</strong> hacer imposible que ocurra el error:</p>
+<ul>
+<li>Botón deshabilitado hasta validar → <code>btn.disableProperty().bind(...)</code>.</li>
+<li>Componentes que restringen la entrada → <code>ComboBox</code>, <code>Spinner</code>, <code>DatePicker</code>, <code>TextFormatter</code>.</li>
+</ul>
+<p><strong>Estrategias</strong> (lista del tema):</p>
+<table>
+<thead>
+<tr>
+<th>Estrategia</th>
+<th>En JavaFX</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Limitar las posibilidades de acción</td>
+<td>Desactivar lo que no se puede usar</td>
+</tr>
+<tr>
+<td>Orientar al usuario</td>
+<td><code>promptText</code>, <code>Tooltip</code>, etiquetas claras</td>
+</tr>
+<tr>
+<td>Solicitar confirmación</td>
+<td><code>Alert</code> CONFIRMATION antes de borrar o salir</td>
+</tr>
+<tr>
+<td>Advertir al usuario</td>
+<td><code>Alert</code> WARNING, texto en rojo</td>
+</tr>
+<tr>
+<td>Permitir deshacer</td>
+<td>Cancelar en el formulario (se editaba una copia)</td>
+</tr>
+<tr>
+<td>Solución automática a los errores</td>
+<td>Aceptar <code>12,5</code> y <code>12.5</code>, quitar espacios con <code>trim()</code></td>
+</tr>
+<tr>
+<td>Mensajes de error para humanos</td>
+<td>&quot;El precio debe ser mayor que 0&quot;, no <code>NumberFormatException</code></td>
+</tr>
+</tbody>
+</table>
+</div></section>
+<section class="sec" id="s-10" data-n="10">
+<header class="sh"><span class="sn">10</span><h2>Anatomía y layout de una interfaz</h2>
+<label class="chk"><input type="checkbox" data-n="10"> Repasado</label></header>
+<div class="sb"><p><strong>Layout:</strong> el esqueleto estructural. Organiza el espacio visual por <strong>regiones</strong> y depende de la plataforma:
+escritorio → paneles densos; web → responsivo; móvil → scroll.</p>
+<p><strong>Objetivo del layout:</strong> que la interfaz sea <strong>fácil de usar, fácil de aprender, segura, fiable, efectiva y
+consistente</strong>.</p>
+<p><strong>Tipos de layout básicos:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Qué hace</th>
+<th>En JavaFX</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Cuadrícula</strong></td>
+<td>Filas y columnas, alineación uniforme</td>
+<td><code>GridPane</code>, <code>TilePane</code></td>
+</tr>
+<tr>
+<td><strong>Caja</strong></td>
+<td>En una fila o columna, uno tras otro</td>
+<td><code>HBox</code>, <code>VBox</code>, <code>FlowPane</code></td>
+</tr>
+<tr>
+<td><strong>Pestañas</strong></td>
+<td>Secciones que se cambian con pestañas</td>
+<td><code>TabPane</code></td>
+</tr>
+<tr>
+<td><strong>Paneles</strong></td>
+<td>Contenedores que agrupan componentes</td>
+<td><code>BorderPane</code>, <code>TitledPane</code>, <code>SplitPane</code>, tarjetas</td>
+</tr>
+</tbody>
+</table>
+</div></section>
+<section class="sec" id="s-11" data-n="11">
+<header class="sh"><span class="sn">11</span><h2>Guía de estilo: colores, tipografía, iconos</h2>
+<label class="chk"><input type="checkbox" data-n="11"> Repasado</label></header>
+<div class="sb"><p><strong>Guía o manual de estilo:</strong> da <strong>coherencia</strong> a todo, para que el usuario sienta que siempre está en el
+mismo sitio. Detalla cómo usar iconos, colores, tipografías, llamadas a la acción, botones, imágenes y
+logotipos, y cómo colocarlos. Contiene: imagen corporativa (nombre, slogan, logo), <strong>paleta de colores</strong>
+(combinaciones válidas y no válidas), <strong>tipografía</strong> (encabezados, contenido), <strong>iconografía</strong>, <strong>tamaños</strong>
+(mínimos, máximos, puntos de ruptura) y <strong>personalidad</strong> (estilo gráfico y tono). En JavaFX la guía se
+aplica en el <code>.css</code>.</p>
+<h3>Colores</h3>
+<p>Contraste adecuado · consistencia (paleta coherente) · accesibilidad (daltonismo) · evitar el exceso de
+colores saturados · el color para resaltar acciones clave · psicología del color · probar en varios
+dispositivos · colores para la <strong>jerarquía</strong> y los <strong>estados</strong> (activo, inactivo, seleccionado).</p>
+<table>
+<thead>
+<tr>
+<th>Color</th>
+<th>Transmite</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Azul</td>
+<td>Calma, confianza, profesionalidad</td>
+<td>Apps serias, bancos, seguridad</td>
+</tr>
+<tr>
+<td>Rojo</td>
+<td>Energía, urgencia, pasión, peligro</td>
+<td>Llamadas a la acción, borrar, errores</td>
+</tr>
+<tr>
+<td>Verde</td>
+<td>Tranquilidad, crecimiento, salud</td>
+<td>Naturaleza, bienestar, &quot;correcto&quot;</td>
+</tr>
+<tr>
+<td>Amarillo</td>
+<td>Optimismo, atención</td>
+<td>Destacar. Cuidado con el contraste</td>
+</tr>
+<tr>
+<td>Negro y grises</td>
+<td>Sofisticación, elegancia, poder</td>
+<td>Lujo, contraste fuerte</td>
+</tr>
+</tbody>
+</table>
+<h3>Tipografía</h3>
+<table>
+<thead>
+<tr>
+<th>Serif</th>
+<th>Sans-serif</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Textos largos y formales</td>
+<td>Interfaces modernas: menús, botones</td>
+</tr>
+<tr>
+<td>Elegancia y tradición</td>
+<td>Más legible en pantalla y a tamaño pequeño</td>
+</tr>
+<tr>
+<td>Apariencia clásica</td>
+<td>Estilo contemporáneo y minimalista</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Legibilidad:</strong> en pantalla se lee un <strong>25 % más despacio</strong> que en papel · mezclar mayúsculas y minúsculas
+es más legible · no tocar el espaciado ni el interlineado de la fuente · la <strong>justificación</strong> ralentiza la
+lectura · cambios tipográficos solo si aportan información · <strong>no más de 2 tipografías</strong> por aplicación.</p>
+<h3>Imágenes e iconos</h3>
+<p>Un icono representa una unidad de significado en menos espacio que el texto. <strong>No identificar solo con
+iconos las acciones críticas</strong> (icono + texto).</p>
+<table>
+<thead>
+<tr>
+<th>Tipo de icono</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Basado en la <strong>analogía</strong></td>
+<td>Se parece a lo que representa</td>
+</tr>
+<tr>
+<td>Basado en <strong>muestras</strong></td>
+<td>Muestra elementos que intervienen en lo que se quiere referenciar</td>
+</tr>
+<tr>
+<td>Basado en <strong>símbolos</strong></td>
+<td>Abstracto: el usuario tiene que aprender su significado</td>
+</tr>
+</tbody>
+</table>
+<h3>Resto de recomendaciones</h3>
+<ul>
+<li><strong>Elementos interactivos:</strong> botones, botones de opción y de chequeo, grupos de botones, desplegables,
+listas, combos, barras informativas, tablas.</li>
+<li><strong>Presentación de datos:</strong> gestión transparente para el usuario; ¿latencia si son en tiempo real?; el
+usuario sabe siempre el estado e integridad de los datos; ¿caché?; prevenir errores al introducir datos.</li>
+<li><strong>Multimedia:</strong> animaciones y sonido dan feedback, pero no todas las plataformas tienen la misma
+capacidad y <strong>no se usan de forma exclusiva</strong>.</li>
+<li><strong>Atajos de teclado:</strong> combinación de teclas para ir directo a una función sin pasar por el menú; uso
+eficiente de las funciones más usadas.</li>
+</ul>
+</div></section>
+<section class="sec" id="s-12" data-n="12">
+<header class="sh"><span class="sn">12</span><h2>Prototipado: wireframe, mockup, prototipo</h2>
+<label class="chk"><input type="checkbox" data-n="12"> Repasado</label></header>
+<div class="sb"><p><strong>Prototipo:</strong> versión muy temprana de la aplicación, solo con las funcionalidades que se quieren probar.
+Sirve para comprobar si la propuesta está alineada con los objetivos y requisitos. Hay varios grados de
+<strong>fidelidad</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Fidelidad</th>
+<th>Nombre</th>
+<th>Qué tiene</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Baja</strong></td>
+<td>Wireframe</td>
+<td>Bocetos rápidos, solo cajas y líneas grises</td>
+<td>Decidir estructura y layout. Iterar mucho antes de estilizar</td>
+</tr>
+<tr>
+<td><strong>Media</strong></td>
+<td>Mockup</td>
+<td>Colores y tipografía de la guía de estilo, <strong>sin interactividad</strong></td>
+<td>Validar la coherencia visual</td>
+</tr>
+<tr>
+<td><strong>Alta</strong></td>
+<td>Prototipo</td>
+<td>Como la app real: colores, fuentes <strong>e interacción</strong></td>
+<td>Pruebas de usabilidad fieles, con usuarios, antes de programar</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Mockup:</strong> representación visual detallada de la interfaz (diseño, estructura, elementos clave). Permite
+ver cómo será antes de desarrollarla, detectar problemas de diseño y usabilidad, comunicar ideas entre
+diseñadores, desarrolladores y clientes, y evita retrabajo.</p>
+<p><strong>Recomendaciones para un mockup:</strong> objetivos claros · simplicidad (solo lo esencial) · feedback temprano
+de usuarios y stakeholders · colores y tipografías reales.</p>
+<p><strong>Figma:</strong> estándar de la industria, en la nube, colaboración en tiempo real, facilita el traspaso de diseño
+a desarrollo (en Cursus v1.0 hicimos el prototipo y el manual de estilo en Figma).</p>
+</div></section>
+<section class="sec" id="s-13" data-n="13">
+<header class="sh"><span class="sn">13</span><h2>Estilos y tendencias de diseño</h2>
+<label class="chk"><input type="checkbox" data-n="13"> Repasado</label></header>
+<div class="sb"><table>
+<thead>
+<tr>
+<th>Estilo</th>
+<th>Rasgo</th>
+<th>Ventaja / desafío</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Flat design</strong></td>
+<td>Plano: sin sombras, colores sólidos, formas simples</td>
+<td>Limpio y rápido; a veces no se distingue qué es pulsable</td>
+</tr>
+<tr>
+<td><strong>Flat 2.0</strong></td>
+<td>Plano + micro-sombras, gradientes sutiles, profundidad mínima</td>
+<td>Equilibrio simplicidad/jerarquía. Estándar en VS Code, Slack, Figma</td>
+</tr>
+<tr>
+<td><strong>Neumorfismo</strong> (Soft UI)</td>
+<td>Sombras suaves que simulan objetos incrustados o elevados</td>
+<td>Elegante; <strong>problemas de accesibilidad</strong> (bajo contraste)</td>
+</tr>
+<tr>
+<td><strong>Glassmorfismo</strong></td>
+<td>Transparencias, difuminados, capas de vidrio</td>
+<td>Ligereza visual (Windows 11, macOS Big Sur); <strong>requiere rendimiento gráfico</strong></td>
+</tr>
+<tr>
+<td><strong>Minimalismo extremo</strong></td>
+<td>Solo lo esencial, barras laterales ocultas, menús contextuales</td>
+<td>Evita distracciones (Notion, Obsidian, TickTick)</td>
+</tr>
+<tr>
+<td><strong>Material Design</strong></td>
+<td>Sistema de Google: capas, sombras con significado, movimiento</td>
+<td>Muy documentado y consistente</td>
+</tr>
+<tr>
+<td><strong>Skeumorfismo</strong></td>
+<td>Imita objetos reales con texturas (cuero, madera)</td>
+<td>Muy intuitivo; recargado</td>
+</tr>
+<tr>
+<td><strong>Claymorfismo</strong></td>
+<td>Formas 3D blanditas, como plastilina</td>
+<td>Amigable; difícil de mantener coherente</td>
+</tr>
+<tr>
+<td><strong>Brutalismo</strong></td>
+<td>Crudo, sin pulir, tipografía grande, contraste fuerte</td>
+<td>Llama la atención; usabilidad discutible</td>
+</tr>
+<tr>
+<td><strong>Retro Y2K</strong></td>
+<td>Estética de los 2000: brillos, cromados, colores vivos</td>
+<td>Nostalgia; poco práctico para apps de gestión</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>La plantilla (y Cursus) es <strong>Flat 2.0</strong>: colores planos con sombra muy suave en las tarjetas.</p>
+</blockquote>
+</div></section>
+<section class="sec" id="s-14" data-n="14">
+<header class="sh"><span class="sn">14</span><h2>JavaFX: qué es y módulos</h2>
+<label class="chk"><input type="checkbox" data-n="14"> Repasado</label></header>
+<div class="sb"><p>Framework oficial para interfaces gráficas de escritorio en Java (2008), <strong>sucesor moderno de Swing</strong>.
+Separa responsabilidades (MVC). Se planteó como alternativa a Silverlight y Flash.</p>
+<p><strong>Características:</strong> renderizado por GPU (<strong>Prism</strong>) · diseño declarativo con <strong>FXML</strong> · propiedades
+observables y <strong>binding</strong> reactivo · estilos con <strong>CSS</strong> · <strong>Scene Builder</strong> como editor visual · tres capas
+(vista → controladores → modelos).</p>
+<p><strong>Mejoras respecto a Swing:</strong> MVC con vistas en FXML · CSS, gráficos 3D y multimedia · soporte para varios
+tipos de dispositivo · se desarrolla aparte del JDK (<strong>OpenJFX</strong>, se añade con Maven).</p>
+<table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>JavaFX</th>
+<th>Swing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Interfaz</td>
+<td>FXML declarativo</td>
+<td>Código Java</td>
+</tr>
+<tr>
+<td>Editor</td>
+<td>Scene Builder</td>
+<td>Ninguno</td>
+</tr>
+<tr>
+<td>Binding</td>
+<td>Nativo</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Renderizado</td>
+<td>GPU (Prism)</td>
+<td>CPU (AWT)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Módulos:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Módulo</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>javafx.base</code></td>
+<td>Base del API (propiedades, colecciones observables)</td>
+</tr>
+<tr>
+<td><code>javafx.graphics</code></td>
+<td>Entorno: Stage, Scene, layouts y contenedores</td>
+</tr>
+<tr>
+<td><code>javafx.controls</code></td>
+<td>Controles, gráficos (charts) y skins</td>
+</tr>
+<tr>
+<td><code>javafx.fxml</code></td>
+<td>Cargar e interpretar FXML</td>
+</tr>
+<tr>
+<td><code>javafx.media</code></td>
+<td>Audio y vídeo</td>
+</tr>
+<tr>
+<td><code>javafx.web</code></td>
+<td><code>WebView</code> / <code>WebEngine</code></td>
+</tr>
+<tr>
+<td><code>javafx.swing</code></td>
+<td>Meter Swing dentro de JavaFX</td>
+</tr>
+</tbody>
+</table>
+</div></section>
+<section class="sec" id="s-15" data-n="15">
+<header class="sh"><span class="sn">15</span><h2>MVC, Stage/Scene y FXML</h2>
+<label class="chk"><input type="checkbox" data-n="15"> Repasado</label></header>
+<div class="sb"><p><strong>MVC en JavaFX:</strong> <strong>Modelo</strong> = los datos (<code>Producto</code>) · <strong>Vista</strong> = la interfaz (FXML) · <strong>Controlador</strong> =
+maneja eventos y enlaza datos; <strong>cada vista tiene su controlador</strong>. Ventajas: separación de
+responsabilidades (mantenible, escalable) y enlace de datos con propiedades.</p>
+<table>
+<thead>
+<tr>
+<th>Clase</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Stage</code></td>
+<td>La ventana de nivel superior del sistema operativo</td>
+</tr>
+<tr>
+<td><code>Scene</code></td>
+<td>El contenedor del árbol de componentes</td>
+</tr>
+<tr>
+<td><code>Pane</code></td>
+<td>Layout que organiza hijos (<code>VBox</code>, <code>GridPane</code>…). Clase base de los layouts</td>
+</tr>
+<tr>
+<td><code>Control</code></td>
+<td>Componente interactivo (<code>Button</code>, <code>TextField</code>…)</td>
+</tr>
+</tbody>
+</table>
+<p>Primero se crea la escena y luego se pone en el escenario:</p>
+<pre><code class="language-java">Scene scene = new Scene(root, 800, 600);
+primaryStage.setTitle(&quot;Mi primera aplicación&quot;);
+primaryStage.setScene(scene);
+primaryStage.show();
+</code></pre>
+<p><strong>XML para interfaces:</strong> código independiente de la plataforma y de la tecnología, y separado de la lógica
+y los datos. Formatos: <strong>XAML, XUL, UIML, SVG, MXML, FXML</strong>.</p>
+<p><strong>FXML:</strong> cada etiqueta es una clase Java (<code>&lt;Button&gt;</code>, <code>&lt;VBox&gt;</code>) · <code>fx:id</code> identifica componentes ·
+<code>fx:controller</code> vincula con el controlador · <code>fx:include</code> reutiliza fragmentos. El <code>FXMLLoader</code> lo
+convierte en objetos: <code>&lt;Label text=&quot;Hola&quot;/&gt;</code> equivale a <code>new Label()</code> + <code>setText(&quot;Hola&quot;)</code>.</p>
+<p><strong><code>initialize()</code>:</strong> se ejecuta tras inyectar todos los <code>@FXML</code>. Secuencia: <strong>inyectar → asociar eventos →
+initialize → mostrar</strong>. Usos: valores iniciales, bindings, carga de datos. En el constructor los <code>@FXML</code>
+aún son <code>null</code>.</p>
+<p><strong>Código en FXML:</strong> con <code>&lt;?language javascript?&gt;</code> se puede escribir código en <code>onAction</code>, pero lo normal es
+<code>onAction=&quot;#metodo&quot;</code> en el controlador (y en Java moderno ya no hay motor JavaScript incluido).</p>
+</div></section>
+<section class="sec" id="s-16" data-n="16">
+<header class="sh"><span class="sn">16</span><h2>Arquitectura en tres capas y buenas prácticas</h2>
+<label class="chk"><input type="checkbox" data-n="16"> Repasado</label></header>
+<div class="sb"><table>
+<thead>
+<tr>
+<th>Capa</th>
+<th>Responsabilidad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Controller</strong></td>
+<td>Maneja eventos, actualiza la UI</td>
+</tr>
+<tr>
+<td><strong>Service</strong></td>
+<td>Lógica de negocio y validación</td>
+</tr>
+<tr>
+<td><strong>DAO</strong></td>
+<td>Acceso a la persistencia (JDBC, JPA)</td>
+</tr>
+</tbody>
+</table>
+<p>Los servicios llegan al controlador por <strong>inyección por constructor</strong> o con un <strong>Singleton</strong> (<code>AppContext</code>;
+en la plantilla, <code>Servicios</code>).</p>
+<p><strong>Buenas prácticas</strong> (tabla del tema):</p>
+<table>
+<thead>
+<tr>
+<th>Práctica</th>
+<th>Beneficio</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Separar en capas (Controller → Service → DAO)</td>
+<td>Mantenibilidad y testabilidad</td>
+</tr>
+<tr>
+<td>Inicializar en <code>initialize()</code>, no en el constructor</td>
+<td>Los <code>@FXML</code> son <code>null</code> en el constructor</td>
+</tr>
+<tr>
+<td>Binding reactivo en vez de <code>setText()</code> manual</td>
+<td>Menos código, menos errores</td>
+</tr>
+<tr>
+<td>Inyectar servicios por constructor</td>
+<td>Testeable con mocks</td>
+</tr>
+<tr>
+<td>Controladores de menos de 300 líneas</td>
+<td>Facilita la revisión</td>
+</tr>
+<tr>
+<td>Usar CSS</td>
+<td>Coherencia gráfica</td>
+</tr>
+</tbody>
+</table>
+</div></section>
+<section class="sec" id="s-17" data-n="17">
+<header class="sh"><span class="sn">17</span><h2>Eventos, propiedades y binding</h2>
+<label class="chk"><input type="checkbox" data-n="17"> Repasado</label></header>
+<div class="sb"><p><strong>Modelo de eventos:</strong> <code>ActionEvent</code> (botones, menús, Intro), <code>MouseEvent</code> (clics), <code>KeyEvent</code> (teclas).
+Se asocian con lambdas (<code>btn.setOnAction(e -&gt; …)</code>) o en Scene Builder (<code>On Action = #metodo</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Fase</th>
+<th>Método</th>
+<th>Dirección</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Captura</strong></td>
+<td><code>addEventFilter</code></td>
+<td>Padre → hijo</td>
+</tr>
+<tr>
+<td><strong>Burbujeo</strong></td>
+<td><code>addEventHandler</code></td>
+<td>Hijo → padre</td>
+</tr>
+</tbody>
+</table>
+<p><code>consume()</code> corta el recorrido del evento.</p>
+<p><strong>Propiedades observables:</strong> <code>SimpleStringProperty</code>, <code>SimpleIntegerProperty</code>, <code>SimpleDoubleProperty</code>…
+Un <strong>ChangeListener</strong> reacciona a los cambios <code>(observable, antes, ahora)</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Binding</th>
+<th>Código</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unidireccional</td>
+<td><code>lbl.textProperty().bind(txt.textProperty())</code></td>
+</tr>
+<tr>
+<td>Bidireccional</td>
+<td><code>a.textProperty().bindBidirectional(b.textProperty())</code></td>
+</tr>
+<tr>
+<td>Condicional</td>
+<td><code>Bindings.when(cond).then(x).otherwise(y)</code></td>
+</tr>
+</tbody>
+</table>
+<p>Ejemplos funcionando en la vista <strong>Componentes</strong> de la plantilla.</p>
+</div></section>
+<section class="sec" id="s-18" data-n="18">
+<header class="sh"><span class="sn">18</span><h2>Controles, listas y tablas</h2>
+<label class="chk"><input type="checkbox" data-n="18"> Repasado</label></header>
+<div class="sb"><table>
+<thead>
+<tr>
+<th>Componente</th>
+<th>Clase</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Etiqueta</td>
+<td><code>Label</code></td>
+<td>Texto informativo</td>
+</tr>
+<tr>
+<td>Botón</td>
+<td><code>Button</code></td>
+<td>Acción al hacer clic</td>
+</tr>
+<tr>
+<td>Campo de texto</td>
+<td><code>TextField</code></td>
+<td>Entrada de una línea</td>
+</tr>
+<tr>
+<td>Contraseña</td>
+<td><code>PasswordField</code></td>
+<td>Entrada oculta</td>
+</tr>
+<tr>
+<td>Área de texto</td>
+<td><code>TextArea</code></td>
+<td>Entrada multilínea</td>
+</tr>
+<tr>
+<td>Casilla</td>
+<td><code>CheckBox</code></td>
+<td>Selección <strong>múltiple</strong></td>
+</tr>
+<tr>
+<td>Botón de opción</td>
+<td><code>RadioButton</code></td>
+<td>Selección <strong>única</strong> (con <code>ToggleGroup</code>)</td>
+</tr>
+<tr>
+<td>Desplegable</td>
+<td><code>ChoiceBox</code> / <code>ComboBox</code></td>
+<td>Selección única de una lista</td>
+</tr>
+<tr>
+<td>Lista</td>
+<td><code>ListView</code></td>
+<td>Elementos visibles</td>
+</tr>
+<tr>
+<td>Deslizador</td>
+<td><code>Slider</code></td>
+<td>Valor numérico en un rango</td>
+</tr>
+<tr>
+<td>Otros</td>
+<td><code>TableView</code>, <code>MenuBar</code>, <code>Alert</code>, <code>ImageView</code>, <code>DatePicker</code>, <code>Spinner</code>, <code>Hyperlink</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>ChoiceBox</code>, <code>ListView</code> y <code>TableView</code> se manejan con una <strong><code>ObservableList</code></strong> (<code>getItems()</code>, <code>setItems()</code>),
+normalmente desde <code>initialize</code>.</li>
+<li><strong>ChoiceBox:</strong> <code>setItems</code>, <code>getValue</code>, <code>setValue</code>, <code>getSelectionModel().selectedItemProperty().addListener</code>.</li>
+<li><strong>DatePicker:</strong> <code>getValue</code>/<code>setValue(LocalDate)</code>, <code>setOnAction</code>, <code>valueProperty().addListener</code>;
+inicializar con <code>setValue(LocalDate.now())</code>.</li>
+<li><strong>Spinner:</strong> <code>new SpinnerValueFactory.IntegerSpinnerValueFactory(min, max, valor, paso)</code>.</li>
+<li><strong>TableView:</strong> <code>PropertyValueFactory</code> enlaza por reflexión (getter); la <strong>lambda</strong> es más segura y flexible.
+<code>setCellFactory()</code> da formato a las celdas. Selección: <code>getSelectionModel().getSelectedItem()</code> o listener en
+<code>selectedItemProperty()</code>.</li>
+<li><strong>ToggleGroup:</strong> se asigna a cada <code>RadioButton</code> (en <code>initialize</code> o con <code>toggleGroup=&quot;$grupo&quot;</code>).</li>
+</ul>
+<pre><code class="language-java">// LocalDate → Date
+Date date = Date.from(localDate.atStartOfDay(ZoneId.systemDefault()).toInstant());
+// Date → LocalDate
+LocalDate localDate = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+</code></pre>
+</div></section>
+<section class="sec" id="s-19" data-n="19">
+<header class="sh"><span class="sn">19</span><h2>CSS, ventanas, multimedia y tareas</h2>
+<label class="chk"><input type="checkbox" data-n="19"> Repasado</label></header>
+<div class="sb"><p><strong>CSS en JavaFX:</strong> sintaxis CSS con prefijo <strong><code>-fx-</code></strong> · selectores de tipo (<code>.button</code>), clase
+(<code>.label-titulo</code>), id (<code>#btnEspecial</code>) y pseudoclase (<code>:hover</code>) · se carga desde la <code>Scene</code> o el FXML.
+<strong>Tres formas:</strong> hoja externa, estilo en línea y <em>User Agent</em> (el tema por defecto).</p>
+<p>Propiedades comunes: <code>-fx-background-color</code>, <code>-fx-text-fill</code>, <code>-fx-font-size</code>, <code>-fx-font-family</code>,
+<code>-fx-padding</code>, <code>-fx-border-color</code>, <code>-fx-border-width</code>, <code>-fx-alignment</code>.</p>
+<p><strong>Navegación, diálogos y ventanas:</strong></p>
+<ul>
+<li><code>FXMLLoader.load()</code> carga el FXML · <code>stage.setScene(nuevaScene)</code> cambia de pantalla.</li>
+<li>Ventana modal: <code>Stage</code> + <code>Modality.WINDOW_MODAL</code>.</li>
+<li><code>Alert</code>: <strong>INFORMATION, WARNING, ERROR, CONFIRMATION</strong> · <code>FileChooser</code> para ficheros.</li>
+<li><strong>Obtener el controlador:</strong> <code>loader.getController()</code> → llamar a sus métodos y pasarle parámetros.</li>
+<li><strong>Pasar datos entre ventanas:</strong> con un método del controlador, o con una <strong>clase estática</strong> común
+(<code>SessionData</code> con <code>getUsuario()</code>/<code>setUsuario()</code>; en la plantilla, <code>Sesion</code>).</li>
+</ul>
+<p><strong>Multimedia:</strong> dependencia <code>javafx-media</code> en el <code>pom.xml</code> (y en <code>module-info</code>). Audio con <code>Media</code> +
+<code>MediaPlayer</code>; recursos en <code>resources</code>. <strong>WebView/WebEngine:</strong> dependencia <code>javafx-web</code>.</p>
+<p><strong>Programar tareas:</strong> con <code>Timer</code>, pero asegurando que lo que toca la interfaz se ejecute en el <strong>hilo de
+JavaFX</strong> (<code>Platform.runLater</code>). Alternativas de JavaFX: <code>Timeline</code> (ya corre en ese hilo) y <code>Task</code> para trabajo
+largo en segundo plano.</p>
+</div></section>
+<section class="sec" id="s-20" data-n="20">
+<header class="sh"><span class="sn">20</span><h2>El mapa: qué es cada pieza y en qué orden se hace</h2>
+<label class="chk"><input type="checkbox" data-n="20"> Repasado</label></header>
+<div class="sb"><table>
+<thead>
+<tr>
+<th>Pieza</th>
+<th>Qué es</th>
+<th>En VeterinariaFX</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Modelo</strong></td>
+<td>Los datos: una clase con atributos, getters y setters</td>
+<td><code>Mascota</code>, <code>Propietario</code></td>
+</tr>
+<tr>
+<td><strong>DAO</strong></td>
+<td>Leer y guardar en la BD (JDBC o Hibernate)</td>
+<td><code>MascotaJdbcDAO</code>, <code>MascotaHibernateDAO</code></td>
+</tr>
+<tr>
+<td><strong>FXML</strong> (vista)</td>
+<td>Lo que <strong>se ve</strong>: botones, campos, tablas</td>
+<td><code>principal-view.fxml</code></td>
+</tr>
+<tr>
+<td><strong>Controlador</strong></td>
+<td>Lo que <strong>pasa</strong> al tocar algo</td>
+<td><code>PrincipalController</code></td>
+</tr>
+<tr>
+<td><strong>Navegador</strong></td>
+<td>Cambia de pantalla</td>
+<td><code>SceneNavigator.navigateTo(...)</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Qué pasa al pulsar &quot;Guardar&quot;:</strong>
+<code>onAction=&quot;#onGuardarClick&quot;</code> en el FXML → se ejecuta <code>onGuardarClick()</code> del controlador → lee los campos y
+valida → llama a <code>dao.save(mascota)</code> → el DAO hace el <code>INSERT</code> → el controlador vuelve a la tabla.</p>
+<p><strong>Las 3 conexiones FXML ↔ controlador:</strong></p>
+<table>
+<thead>
+<tr>
+<th>FXML</th>
+<th>Controlador</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fx:controller=&quot;paquete.PrincipalController&quot;</code></td>
+<td>la clase</td>
+</tr>
+<tr>
+<td><code>fx:id=&quot;tabla&quot;</code> (<strong>no</strong> <code>id</code>, que es para CSS)</td>
+<td><code>@FXML private TableView&lt;Mascota&gt; tabla;</code> mismo nombre y tipo</td>
+</tr>
+<tr>
+<td><code>onAction=&quot;#onBorrarClick&quot;</code></td>
+<td><code>@FXML private void onBorrarClick()</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Orden de trabajo para cada pantalla:</strong> FXML (con los <code>fx:id</code> y <code>onAction</code>) → controlador con los <code>@FXML</code>
+(Alt+Intro en IntelliJ los crea) → <code>initialize()</code> → los métodos de los botones → ejecutar y probar → commit.</p>
+</div></section>
+<section class="sec" id="s-21" data-n="21">
+<header class="sh"><span class="sn">21</span><h2>Navegación y pasar datos a otra pantalla</h2>
+<label class="chk"><input type="checkbox" data-n="21"> Repasado</label></header>
+<div class="sb"><pre><code class="language-java">public static &lt;T&gt; T navigateTo(String fxml, String title) {
+    FXMLLoader loader = new FXMLLoader(App.class.getResource(&quot;views/&quot; + fxml));
+    try {
+        Scene scene = new Scene(loader.load());
+        scene.getStylesheets().add(App.class.getResource(&quot;estilos.css&quot;).toExternalForm());
+        stage.setTitle(title);
+        stage.setScene(scene);
+        return loader.getController();          // ← para pasarle datos
+    } catch (IOException e) {
+        throw new RuntimeException(&quot;No se puede cargar la vista &quot; + fxml, e);
+    }
+}
+</code></pre>
+<p><strong>Pasar datos (editar, ver detalle):</strong></p>
+<pre><code class="language-java">// En la pantalla de origen
+FormularioController formulario = SceneNavigator.navigateTo(&quot;formulario-view.fxml&quot;, &quot;Editar mascota&quot;);
+formulario.editar(seleccionada);
+
+// En el controlador de destino
+public void editar(Mascota m) {
+    mascota = m;
+    txtNombre.setText(m.getNombre());
+    ...
+}
+</code></pre>
+<p><strong>Por qué en <code>editar()</code> y no en <code>initialize()</code>:</strong> <code>initialize</code> se ejecuta dentro de <code>navigateTo</code>, <strong>antes</strong>
+de que le pases la mascota. Lo que depende del dato va en el método que recibe el dato.</p>
+<p><strong>La lista que no se pierde (sin BD):</strong> cada vez que cambias de pantalla se crea un controlador nuevo, así
+que una lista dentro del controlador empieza vacía otra vez. Solución: una lista <code>static</code> en otra clase
+(<code>Datos.LIBROS</code>) o, mejor, leer siempre de la BD.</p>
+</div></section>
+<section class="sec" id="s-22" data-n="22">
+<header class="sh"><span class="sn">22</span><h2>Login</h2>
+<label class="chk"><input type="checkbox" data-n="22"> Repasado</label></header>
+<div class="sb"><pre><code class="language-java">@FXML
+private void onEntrarClick() {
+    String usuario = txtUsuario.getText().trim();
+    String password = txtPassword.getText();
+
+    marcar(txtUsuario, usuario.isEmpty());
+    marcar(txtPassword, password.isEmpty());
+    if (usuario.isEmpty() || password.isEmpty()) {
+        lblError.setText(&quot;Escribe el usuario y la contraseña.&quot;);
+        return;
+    }
+    if (!usuario.equals(&quot;vet&quot;) || !password.equals(&quot;vet&quot;)) {   // || : basta con que falle UNO
+        lblError.setText(&quot;Usuario o contraseña incorrectos.&quot;);
+        txtPassword.clear();
+        return;
+    }
+    SceneNavigator.navigateTo(&quot;principal-view.fxml&quot;, &quot;Veterinaria · Mascotas&quot;);
+}
+
+/** Borde rojo: añadir o quitar la clase CSS campo-error. */
+static void marcar(Control campo, boolean error) {
+    campo.getStyleClass().remove(&quot;campo-error&quot;);
+    if (error) {
+        campo.getStyleClass().add(&quot;campo-error&quot;);
+    }
+}
+</code></pre>
+<p>FXML: <code>PasswordField</code> para la contraseña, <code>defaultButton=&quot;true&quot;</code> en Entrar (Intro) y un <code>Label</code> con
+<code>styleClass=&quot;texto-error&quot;</code> para el mensaje.</p>
+<blockquote>
+<p>Fallo que tuviste: con <code>&amp;&amp;</code> en vez de <code>||</code>, &quot;admin&quot; con contraseña mala entraba.</p>
+</blockquote>
+</div></section>
+<section class="sec" id="s-23" data-n="23">
+<header class="sh"><span class="sn">23</span><h2>Tabla: mostrar datos</h2>
+<label class="chk"><input type="checkbox" data-n="23"> Repasado</label></header>
+<div class="sb"><p><strong>Siempre 3 cosas:</strong> <code>fx:id</code> en la tabla y en cada columna (+ su <code>@FXML</code>), <code>setCellValueFactory</code> en cada
+columna y <code>setItems(...)</code> (o <code>getItems().setAll(...)</code>).</p>
+<pre><code class="language-java">@FXML private TableView&lt;Mascota&gt; tabla;
+@FXML private TableColumn&lt;Mascota, String&gt; colNombre;   // &lt;tipo de fila, tipo del dato&gt;
+
+// Dato tal cual (hay un getter): &quot;nombre&quot; → getNombre()
+colNombre.setCellValueFactory(new PropertyValueFactory&lt;&gt;(&quot;nombre&quot;));
+
+// Texto calculado → lambda (f.getValue() es la Mascota de esa fila)
+colVacunada.setCellValueFactory(f -&gt; new SimpleStringProperty(f.getValue().isVacunada() ? &quot;Sí&quot; : &quot;No&quot;));
+colEdad.setCellValueFactory(f -&gt; new SimpleStringProperty(f.getValue().getEdad() + &quot; años&quot;));
+colPeso.setCellValueFactory(f -&gt; new SimpleStringProperty(String.format(&quot;%.1f kg&quot;, f.getValue().getPeso())));
+colPropietario.setCellValueFactory(f -&gt; new SimpleStringProperty(f.getValue().getPropietario().getNombre()));
+
+// Cargar desde la BD; si falla, aviso y la app sigue
+try {
+    tabla.getItems().setAll(DAOFactory.mascotas().findAll());
+} catch (RuntimeException e) {
+    Alertas.error(e.getMessage());
+}
+</code></pre>
+<p><strong>Colores en una celda</strong> (Sí en verde, No en rojo): <code>setCellFactory</code> dice <strong>cómo se pinta</strong>.</p>
+<pre><code class="language-java">colVacunada.setCellFactory(columna -&gt; new TableCell&lt;&gt;() {
+    @Override
+    protected void updateItem(String texto, boolean vacia) {
+        super.updateItem(texto, vacia);
+        setText(vacia ? null : texto);
+        getStyleClass().removeAll(&quot;celda-si&quot;, &quot;celda-no&quot;);     // las celdas se reutilizan al hacer scroll
+        if (!vacia) {
+            getStyleClass().add(&quot;Sí&quot;.equals(texto) ? &quot;celda-si&quot; : &quot;celda-no&quot;);
+        }
+    }
+});
+</code></pre>
+<ul>
+<li>Tabla vacía: <code>&lt;placeholder&gt;&lt;Label text=&quot;No hay mascotas registradas&quot;/&gt;&lt;/placeholder&gt;</code>.</li>
+<li>Doble clic en una fila: <code>setRowFactory</code> con <code>fila.setOnMouseClicked(e -&gt; { if (e.getClickCount() == 2 &amp;&amp; !fila.isEmpty()) … })</code>.</li>
+<li>Si hay <code>module-info</code>: <code>opens paquete.model to javafx.base;</code> o las columnas con <code>PropertyValueFactory</code> salen vacías.</li>
+</ul>
+</div></section>
+<section class="sec" id="s-24" data-n="24">
+<header class="sh"><span class="sn">24</span><h2>Formulario: alta y edición con el mismo FXML</h2>
+<label class="chk"><input type="checkbox" data-n="24"> Repasado</label></header>
+<div class="sb"><pre><code class="language-java">private Mascota mascota;                       // id null = nueva · con id = editando
+
+@FXML
+private void initialize() {
+    chEspecie.getItems().addAll(Mascota.ESPECIES);
+    cbPropietario.getItems().setAll(DAOFactory.propietarios().findAll());   // ComboBox de OBJETOS
+}
+
+public void nueva() { mascota = new Mascota(); lblTitulo.setText(&quot;Nueva mascota&quot;); }
+
+public void editar(Mascota m) {
+    mascota = m;
+    lblTitulo.setText(&quot;Editar mascota&quot;);
+    txtNombre.setText(m.getNombre());
+    chEspecie.setValue(m.getEspecie());
+    dpFecha.setValue(m.getFechaNacimiento());
+    txtPeso.setText(String.valueOf(m.getPeso()));
+    cbPropietario.setValue(m.getPropietario());
+    chkVacunada.setSelected(m.isVacunada());
+}
+
+@FXML
+private void onGuardarClick() {
+    String nombre = txtNombre.getText().trim();
+    Double peso = leerPeso();
+    LocalDate fecha = dpFecha.getValue();
+
+    List&lt;String&gt; errores = new ArrayList&lt;&gt;();       // comprobar TODOS, no parar en el primero
+    if (nombre.isEmpty()) errores.add(&quot;El nombre es obligatorio.&quot;);
+    if (chEspecie.getValue() == null) errores.add(&quot;Elige una especie.&quot;);
+    if (peso == null) errores.add(&quot;El peso tiene que ser un número mayor que 0.&quot;);
+    if (cbPropietario.getValue() == null) errores.add(&quot;Elige un propietario.&quot;);
+    if (fecha != null &amp;&amp; fecha.isAfter(LocalDate.now())) errores.add(&quot;La fecha no puede ser futura.&quot;);
+    marcar(txtNombre, nombre.isEmpty());
+    marcar(txtPeso, peso == null);           // …y el resto de campos igual
+    if (!errores.isEmpty()) {
+        lblError.setText(String.join(&quot;\n&quot;, errores));
+        return;
+    }
+
+    mascota.setNombre(nombre);
+    mascota.setPeso(peso);                   // …el resto de setters
+    try {
+        DAOFactory.mascotas().save(mascota); // id null → INSERT · con id → UPDATE
+    } catch (RuntimeException e) {
+        Alertas.error(e.getMessage());
+        return;
+    }
+    Alertas.info(&quot;Mascota guardada.&quot;);
+    SceneNavigator.navigateTo(&quot;principal-view.fxml&quot;, &quot;Veterinaria · Mascotas&quot;);
+}
+
+/** &quot;4,5&quot; o &quot;4.5&quot; → 4.5 · null si está vacío, no es número o es ≤ 0 */
+private Double leerPeso() {
+    try {
+        double peso = Double.parseDouble(txtPeso.getText().trim().replace(&quot;,&quot;, &quot;.&quot;));
+        return peso &gt; 0 ? peso : null;
+    } catch (NumberFormatException e) {
+        return null;
+    }
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Leer</th>
+<th>Escribir</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TextField</code></td>
+<td><code>getText().trim()</code> (vacío: <code>isBlank()</code>)</td>
+<td><code>setText(...)</code></td>
+</tr>
+<tr>
+<td><code>ChoiceBox</code> / <code>ComboBox</code></td>
+<td><code>getValue()</code> (null si nada)</td>
+<td><code>setValue(...)</code> · opciones: <code>getItems().addAll(...)</code></td>
+</tr>
+<tr>
+<td><code>DatePicker</code></td>
+<td><code>getValue()</code> → <code>LocalDate</code></td>
+<td><code>setValue(LocalDate.now())</code></td>
+</tr>
+<tr>
+<td><code>CheckBox</code></td>
+<td><code>isSelected()</code></td>
+<td><code>setSelected(true)</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>ComboBox de objetos:</strong> muestra el <code>toString()</code> del objeto (el nombre del propietario). Para que
+<code>setValue(m.getPropietario())</code> lo encuentre al editar, <code>Propietario</code> necesita <code>equals</code> por id.</li>
+<li>Validar otros formatos: <code>telefono.matches(&quot;\\d{9}&quot;)</code>, email <code>contains(&quot;@&quot;)</code>.</li>
+<li><code>Label</code> de error con varias líneas: <code>wrapText=&quot;true&quot;</code> y <code>minHeight=&quot;-Infinity&quot;</code> para que no se recorte.</li>
+</ul>
+</div></section>
+<section class="sec" id="s-25" data-n="25">
+<header class="sh"><span class="sn">25</span><h2>Borrar con confirmación y botones desactivados</h2>
+<label class="chk"><input type="checkbox" data-n="25"> Repasado</label></header>
+<div class="sb"><pre><code class="language-java">// En initialize: sin fila seleccionada, el botón está desactivado (binding)
+btnBorrar.disableProperty().bind(tabla.getSelectionModel().selectedItemProperty().isNull());
+
+@FXML
+private void onBorrarClick() {
+    Mascota seleccionada = tabla.getSelectionModel().getSelectedItem();
+    if (seleccionada == null || !Alertas.confirmar(&quot;¿Dar de baja a &quot; + seleccionada.getNombre() + &quot;?&quot;)) {
+        return;
+    }
+    try {
+        DAOFactory.mascotas().delete(seleccionada);
+        cargar();                                // volver a leer la BD
+    } catch (RuntimeException e) {
+        Alertas.error(e.getMessage());
+    }
+}
+
+// Confirmación
+Alert alerta = new Alert(Alert.AlertType.CONFIRMATION);
+alerta.setTitle(&quot;Confirmar&quot;);
+alerta.setHeaderText(null);
+alerta.setContentText(mensaje);
+return alerta.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
+</code></pre>
+<p><strong><code>showAndWait().orElse(...)</code>:</strong> muestra el aviso y <strong>espera</strong>. Devuelve el botón pulsado dentro de un
+<code>Optional</code> (vacío si se cierra con la X). <code>orElse(CANCEL)</code> saca el botón y, si no hay, cuenta como cancelar.
+Solo si es <code>OK</code> se borra.</p>
+<p>Sin BD: <code>Datos.LIBROS.remove(seleccionado)</code> y la tabla se actualiza sola porque muestra esa misma lista.</p>
+</div></section>
+<section class="sec" id="s-26" data-n="26">
+<header class="sh"><span class="sn">26</span><h2>Buscar y filtrar en vivo</h2>
+<label class="chk"><input type="checkbox" data-n="26"> Repasado</label></header>
+<div class="sb"><pre><code class="language-java">private final ObservableList&lt;Mascota&gt; mascotas = FXCollections.observableArrayList();
+private FilteredList&lt;Mascota&gt; filtradas;
+
+// initialize
+filtradas = new FilteredList&lt;&gt;(mascotas, m -&gt; true);          // al principio, todas
+SortedList&lt;Mascota&gt; ordenadas = new SortedList&lt;&gt;(filtradas);  // para seguir ordenando por columnas
+ordenadas.comparatorProperty().bind(tabla.comparatorProperty());
+tabla.setItems(ordenadas);
+
+cbEspecie.getItems().add(&quot;Todas&quot;);
+cbEspecie.getItems().addAll(Mascota.ESPECIES);
+cbEspecie.setValue(&quot;Todas&quot;);
+
+// Cada vez que cambia un filtro → filtrar (sin botón)
+txtBuscar.textProperty().addListener((obs, antes, ahora) -&gt; filtrar());
+cbEspecie.valueProperty().addListener((obs, antes, ahora) -&gt; filtrar());
+
+// Contador que se actualiza solo
+lblContador.textProperty().bind(Bindings.size(filtradas).asString(&quot;Mostrando %d mascotas&quot;));
+
+private void filtrar() {
+    String texto = txtBuscar.getText().trim().toLowerCase();
+    String especie = cbEspecie.getValue();
+    filtradas.setPredicate(m -&gt;
+            m.getNombre().toLowerCase().contains(texto)
+            &amp;&amp; (especie == null || especie.equals(&quot;Todas&quot;) || m.getEspecie().equals(especie)));
+}
+
+private void cargar() { mascotas.setAll(DAOFactory.mascotas().findAll()); }   // se carga en &quot;mascotas&quot;
+</code></pre>
+<p><strong>La idea:</strong> la tabla no muestra la lista original, sino una &quot;vista&quot; filtrada de ella. <code>setPredicate</code> dice
+qué filas se quedan: <code>true</code> = se ve. Al recargar se llena la lista original (<code>mascotas</code>), nunca <code>tabla.getItems()</code>.</p>
+</div></section>
+<section class="sec" id="s-27" data-n="27">
+<header class="sh"><span class="sn">27</span><h2>Base de datos: JDBC, Hibernate y config.properties</h2>
+<label class="chk"><input type="checkbox" data-n="27"> Repasado</label></header>
+<div class="sb"><p><strong>DAO JDBC</strong> (lo de AD):</p>
+<pre><code class="language-java">public List&lt;Mascota&gt; findAll() {
+    List&lt;Mascota&gt; lista = new ArrayList&lt;&gt;();
+    try (Connection con = ConexionJdbc.conectar();
+         PreparedStatement ps = con.prepareStatement(&quot;SELECT ... FROM mascota m JOIN propietario p ON p.id = m.propietario_id&quot;);
+         ResultSet rs = ps.executeQuery()) {
+        while (rs.next()) {
+            lista.add(leer(rs));
+        }
+    } catch (SQLException e) {
+        throw new RuntimeException(&quot;No se han podido leer las mascotas: &quot; + e.getMessage(), e);
+    }
+    return lista;
+}
+
+// INSERT recuperando el id generado
+PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+ps.executeUpdate();
+try (ResultSet claves = ps.getGeneratedKeys()) {
+    if (claves.next()) m.setId(claves.getInt(1));
+}
+
+// Fechas: LocalDate ↔ java.sql.Date
+ps.setDate(4, Date.valueOf(m.getFechaNacimiento()));
+LocalDate f = rs.getDate(&quot;fecha_nacimiento&quot;).toLocalDate();
+</code></pre>
+<p><strong>DAO Hibernate</strong> (como Cursus):</p>
+<pre><code class="language-java">sessionFactory.fromSession(s -&gt; s.createQuery(&quot;select m from Mascota m join fetch m.propietario&quot;, Mascota.class).list());
+sessionFactory.fromSession(s -&gt; s.find(Mascota.class, id));
+sessionFactory.inTransaction(s -&gt; { if (m.getId() == null) s.persist(m); else s.merge(m); });
+sessionFactory.inTransaction(s -&gt; s.remove(s.find(Mascota.class, m.getId())));
+</code></pre>
+<p><code>join fetch</code> trae el propietario en la misma consulta: la tabla lo pinta con la sesión ya cerrada.</p>
+<p><strong>Cambiar de JDBC a Hibernate sin tocar la interfaz:</strong> los dos DAO implementan la misma interfaz
+<code>DAO&lt;T&gt;</code> y los controladores solo usan <code>DAOFactory.mascotas()</code>. Basta con <code>persistencia=hibernate</code> en el
+<code>config.properties</code>. Esto es justo para lo que sirve separar en capas.</p>
+<p><strong>config.properties</strong> en <code>src/main/resources/</code> (y en el <code>.gitignore</code>):</p>
+<pre><code class="language-java">try (InputStream entrada = Configuracion.class.getResourceAsStream(&quot;/config.properties&quot;)) {
+    if (entrada == null) throw new IllegalStateException(&quot;Falta config.properties&quot;);
+    propiedades.load(entrada);
+}
+</code></pre>
+<p>Con <code>new FileInputStream(&quot;config.properties&quot;)</code> depende de la carpeta desde la que se ejecute (te falló).
+Con <code>getResourceAsStream(&quot;/...&quot;)</code> lo busca dentro de resources, igual que los FXML.</p>
+<p><strong>MySQL con Docker:</strong> <code>docker compose up -d</code> · desde cero: <code>docker compose down -v</code>. Los <code>.sql</code> de
+<code>./sql</code> se ejecutan solo la primera vez. Ponles <code>SET NAMES utf8mb4;</code> al principio o las tildes se guardan
+mal (&quot;FicciÃ³n&quot;).</p>
+</div></section>
+<section class="sec" id="s-28" data-n="28">
+<header class="sh"><span class="sn">28</span><h2>Atajos y usabilidad que se notan</h2>
+<label class="chk"><input type="checkbox" data-n="28"> Repasado</label></header>
+<div class="sb"><table>
+<thead>
+<tr>
+<th>Qué</th>
+<th>Cómo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Intro pulsa Guardar</td>
+<td><code>defaultButton=&quot;true&quot;</code></td>
+</tr>
+<tr>
+<td>Esc pulsa Cancelar</td>
+<td><code>cancelButton=&quot;true&quot;</code></td>
+</tr>
+<tr>
+<td>Texto de ayuda en el campo</td>
+<td><code>promptText=&quot;Ej.: 4,5&quot;</code></td>
+</tr>
+<tr>
+<td>Ayuda al pasar el ratón</td>
+<td><code>&lt;tooltip&gt;&lt;Tooltip text=&quot;Ctrl+N&quot;/&gt;&lt;/tooltip&gt;</code> dentro del <code>Button</code></td>
+</tr>
+<tr>
+<td>Botón desactivado si no se puede usar</td>
+<td><code>disableProperty().bind(...)</code></td>
+</tr>
+<tr>
+<td>Feedback tras guardar</td>
+<td><code>Alert</code> INFORMATION</td>
+</tr>
+<tr>
+<td>Confirmar lo destructivo</td>
+<td><code>Alert</code> CONFIRMATION</td>
+</tr>
+<tr>
+<td>La app nunca se cierra por la BD</td>
+<td><code>try/catch (RuntimeException e)</code> → <code>Alert</code> ERROR</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Atajo Ctrl+N sin barra de menús:</strong></p>
+<pre><code class="language-java">// En initialize la escena todavía no existe → runLater lo ejecuta justo después
+Platform.runLater(() -&gt; tabla.getScene().getAccelerators()
+        .put(new KeyCodeCombination(KeyCode.N, KeyCombination.SHORTCUT_DOWN), this::onNuevaClick));
+</code></pre>
+<p><strong>CSS sin escribirlo:</strong> si <code>SceneNavigator</code> añade <code>estilos.css</code> a cada escena, en el FXML solo pones
+<code>styleClass=&quot;boton-primario&quot;</code>, <code>&quot;tarjeta&quot;</code>, <code>&quot;titulo&quot;</code>…</p>
+<blockquote>
+<p>Ojo: si una clase de color no se ve en la tabla (<code>celda-si</code>), es que otra regla más específica
+(<code>.table-row-cell .table-cell</code>) le gana. Solución: <code>.table-row-cell .table-cell.celda-si { … }</code>.</p>
+</blockquote>
+</div></section>
+<section class="sec" id="s-29" data-n="29">
+<header class="sh"><span class="sn">29</span><h2>Errores que te han salido y cómo leerlos</h2>
+<label class="chk"><input type="checkbox" data-n="29"> Repasado</label></header>
+<div class="sb"><p><strong>Cómo leer un error largo:</strong> baja hasta el <strong>último <code>Caused by:</code></strong>. Esa es la causa; lo de arriba son
+consecuencias (&quot;No se puede cargar la vista…&quot;).</p>
+<table>
+<thead>
+<tr>
+<th>Lo que pasó</th>
+<th>Causa</th>
+<th>Solución</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Columnas de la tabla vacías</td>
+<td><code>id=&quot;colId&quot;</code> en vez de <code>fx:id=&quot;colId&quot;</code></td>
+<td><code>fx:id</code> conecta con el controlador; <code>id</code> es solo para CSS</td>
+</tr>
+<tr>
+<td>La tabla no sale aunque la lista tiene datos</td>
+<td>Faltaba <code>tabla.setItems(lista)</code></td>
+<td>La tabla solo muestra lo que le das</td>
+</tr>
+<tr>
+<td>Columnas vacías con <code>PropertyValueFactory</code></td>
+<td>Falta <code>opens …model to javafx.base</code></td>
+<td>Añadirlo en <code>module-info</code></td>
+</tr>
+<tr>
+<td>Entra con contraseña mala</td>
+<td><code>&amp;&amp;</code> en vez de <code>||</code></td>
+<td>&quot;Falta uno&quot; / &quot;falla uno&quot; es <code>||</code></td>
+</tr>
+<tr>
+<td><code>FileNotFoundException: config.properties</code></td>
+<td>Se buscaba en la carpeta de ejecución</td>
+<td><code>getResourceAsStream(&quot;/config.properties&quot;)</code> desde resources</td>
+</tr>
+<tr>
+<td>&quot;FicciÃ³n&quot; en vez de &quot;Ficción&quot;</td>
+<td>El <code>.sql</code> se cargó sin UTF-8</td>
+<td><code>SET NAMES utf8mb4;</code> + <code>docker compose down -v</code></td>
+</tr>
+<tr>
+<td>El color verde/rojo no se ve</td>
+<td>Una regla CSS más específica gana</td>
+<td>Selector más específico</td>
+</tr>
+<tr>
+<td>El mensaje de error sale cortado (&quot;…&quot;)</td>
+<td>La ventana no crece</td>
+<td><code>minHeight=&quot;-Infinity&quot;</code> en el <code>Label</code> o más alto el FXML</td>
+</tr>
+<tr>
+<td><code>NullPointerException</code> en un <code>@FXML</code></td>
+<td><code>fx:id</code> distinto o usado en el constructor</td>
+<td>Mismo nombre; usarlo en <code>initialize</code></td>
+</tr>
+<tr>
+<td><code>Error resolving onAction</code></td>
+<td>El método no existe o le falta <code>@FXML</code></td>
+<td>Alt+Intro → <em>Create method</em></td>
+</tr>
+</tbody>
+</table>
+</div></section>
+<section class="sec" id="s-30" data-n="30">
+<header class="sh"><span class="sn">30</span><h2>El ejercicio: qué se pide y cómo está montado</h2>
+<label class="chk"><input type="checkbox" data-n="30"> Repasado</label></header>
+<div class="sb"><p>Parte del proyecto <strong>del profesor</strong> (InventarioAppG1) con el ejercicio de clase hecho (login, main con la
+tabla y create). Es lo más parecido a un examen: ampliar un proyecto suyo, respetando su estilo
+(<code>SceneNavigator</code>, <code>implements Initializable</code>, <code>EquipoJdbcDAO</code>, <code>Alert</code> directamente).</p>
+<table>
+<thead>
+<tr>
+<th>HU</th>
+<th>Qué</th>
+<th>Conceptos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1</td>
+<td>Disponibilidad como Sí/No en verde o rojo</td>
+<td>lambda en <code>setCellValueFactory</code>, <code>setCellFactory</code></td>
+</tr>
+<tr>
+<td>H2</td>
+<td>Borrar con confirmación</td>
+<td><code>disableProperty().bind</code>, <code>Alert</code> CONFIRMATION, <code>deleteById</code></td>
+</tr>
+<tr>
+<td>H3</td>
+<td>Editar con el mismo formulario</td>
+<td><code>navigateTo</code> devuelve el controlador, <code>update</code></td>
+</tr>
+<tr>
+<td>H4</td>
+<td>Buscador y filtro por categoría</td>
+<td><code>FilteredList</code>, <code>SortedList</code>, listeners, <code>Bindings.size</code></td>
+</tr>
+<tr>
+<td>H5</td>
+<td>Estilos en todas las pantallas</td>
+<td><code>scene.getStylesheets()</code> en <code>SceneNavigator</code>, <code>styleClass</code></td>
+</tr>
+<tr>
+<td>H6</td>
+<td>Ficha en ventana modal</td>
+<td><code>Stage</code> + <code>initOwner</code> + <code>Modality.WINDOW_MODAL</code> + <code>showAndWait</code></td>
+</tr>
+<tr>
+<td>H7</td>
+<td>Estadísticas con pestañas</td>
+<td><code>TabPane</code>, <code>PieChart</code>, <code>BarChart</code></td>
+</tr>
+<tr>
+<td>H8</td>
+<td>Reloj y recarga sin congelar</td>
+<td><code>Timeline</code>, <code>Task</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Para ejecutarlo:</strong> <code>docker compose up -d</code> (MySQL en el 3307, base <code>ad</code>), variables de entorno
+<code>USER=root;PASSWORD=root</code> en la configuración de <code>Launcher</code>, y login <code>admin</code> / <code>admin</code>.</p>
+<p>El proyecto completo está en <code>5-InventarioApp-ampliacion-resuelto</code>, con <strong>un commit por archivo</strong> (29 en
+total). Su <code>git log</code> está en el apartado de commits.</p>
+</div></section>
+<section class="sec" id="s-31" data-n="31">
+<header class="sh"><span class="sn">31</span><h2>H1–H3: colores, borrar y editar</h2>
+<label class="chk"><input type="checkbox" data-n="31"> Repasado</label></header>
+<div class="sb"><p><strong>H1 · Sí/No en color</strong></p>
+<pre><code class="language-java">cAvailability.setCellValueFactory(row -&gt;
+        new SimpleStringProperty(Boolean.TRUE.equals(row.getValue().getDisponible()) ? &quot;Sí&quot; : &quot;No&quot;));
+cAvailability.setCellFactory(columna -&gt; new TableCell&lt;&gt;() {
+    @Override
+    protected void updateItem(String texto, boolean vacia) {
+        super.updateItem(texto, vacia);
+        setText(vacia ? null : texto);
+        getStyleClass().removeAll(&quot;celda-si&quot;, &quot;celda-no&quot;);   // las celdas se reutilizan al hacer scroll
+        if (!vacia) {
+            getStyleClass().add(&quot;Sí&quot;.equals(texto) ? &quot;celda-si&quot; : &quot;celda-no&quot;);
+        }
+    }
+});
+</code></pre>
+<p><code>Boolean.TRUE.equals(x)</code> en vez de <code>x ? … : …</code> porque <code>getDisponible()</code> devuelve <code>Boolean</code> (objeto) y
+podría ser <code>null</code>.</p>
+<p><strong>H2 · Borrar</strong></p>
+<pre><code class="language-java">btnBorrar.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
+
+@FXML
+public void onBorrarClick(ActionEvent actionEvent) {
+    Equipo seleccionado = table.getSelectionModel().getSelectedItem();
+    if (seleccionado == null) return;
+    Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
+    confirmacion.setTitle(&quot;Borrar equipo&quot;);
+    confirmacion.setHeaderText(null);
+    confirmacion.setContentText(&quot;¿Borrar «&quot; + seleccionado.getNombre() + &quot;»?&quot;);
+    if (confirmacion.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
+    try {
+        var dao = new EquipoJdbcDAO(DataSourceFactory.getDataSource());
+        dao.deleteById(seleccionado.getId());
+        cargarEquipos();
+    } catch (RuntimeException e) {
+        mostrarError(&quot;No se ha podido borrar el equipo&quot;, e);
+    }
+}
+</code></pre>
+<p><strong>H3 · Editar con el mismo formulario</strong></p>
+<pre><code class="language-java">// MainController: navigateTo devuelve el controlador → se le pasa el equipo
+DetailsController formulario = SceneNavigator.navigateTo(&quot;details-view.fxml&quot;, &quot;Editar equipo&quot;);
+formulario.cargar(seleccionado);
+
+// DetailsController
+private Equipo equipo;                     // null = alta
+
+public void cargar(Equipo equipoAEditar) {
+    equipo = equipoAEditar;
+    welcomeText.setText(&quot;Editar equipo&quot;);
+    txtName.setText(equipo.getNombre());
+    choiceCategory.setValue(equipo.getCategoria());
+    chkAvailable.setSelected(Boolean.TRUE.equals(equipo.getDisponible()));
+}
+
+// en save():
+boolean esNuevo = equipo == null;
+Equipo equipment = esNuevo ? new Equipo() : equipo;
+// ...setters...
+if (esNuevo) dao.save(equipment);          // INSERT
+else dao.update(equipment);                // UPDATE ... WHERE id = ?
+</code></pre>
+<p>Doble clic en una fila: <code>table.setRowFactory(...)</code> con <code>fila.setOnMouseClicked(...)</code> y
+<code>getClickCount() == 2 &amp;&amp; !fila.isEmpty()</code> → <code>onEditarClick(null)</code>.</p>
+</div></section>
+<section class="sec" id="s-32" data-n="32">
+<header class="sh"><span class="sn">32</span><h2>H4–H5: filtros y estilos en todas las pantallas</h2>
+<label class="chk"><input type="checkbox" data-n="32"> Repasado</label></header>
+<div class="sb"><p><strong>H4 · Filtro por nombre y categoría</strong></p>
+<pre><code class="language-java">private final ObservableList&lt;Equipo&gt; equipos = FXCollections.observableArrayList();
+private FilteredList&lt;Equipo&gt; filtrados;
+
+private void configurarFiltros() {
+    filtrados = new FilteredList&lt;&gt;(equipos, equipo -&gt; true);
+    SortedList&lt;Equipo&gt; ordenados = new SortedList&lt;&gt;(filtrados);
+    ordenados.comparatorProperty().bind(table.comparatorProperty());
+    table.setItems(ordenados);
+
+    choiceCategoria.getItems().add(&quot;Todas&quot;);
+    choiceCategoria.getItems().addAll(DetailsController.CATEGORIAS);
+    choiceCategoria.setValue(&quot;Todas&quot;);
+
+    txtBuscar.textProperty().addListener((obs, antes, ahora) -&gt; filtrar());
+    choiceCategoria.valueProperty().addListener((obs, antes, ahora) -&gt; filtrar());
+    lblContador.textProperty().bind(Bindings.size(filtrados).asString(&quot;Mostrando %d equipos&quot;));
+}
+
+private void filtrar() {
+    String texto = txtBuscar.getText().trim().toLowerCase();
+    String categoria = choiceCategoria.getValue();
+    filtrados.setPredicate(equipo -&gt;
+            equipo.getNombre().toLowerCase().contains(texto)
+            &amp;&amp; (categoria == null || categoria.equals(&quot;Todas&quot;) || categoria.equalsIgnoreCase(equipo.getCategoria())));
+}
+
+// cargarEquipos() ahora llena la lista ORIGINAL:
+equipos.setAll(dao.findAll());
+</code></pre>
+<p>Las categorías se sacaron a una constante (<code>DetailsController.CATEGORIAS</code>) para usarlas en el formulario
+y en el filtro: commit <code>refactor(...)</code>, porque no cambia lo que hace la app.</p>
+<p><strong>H5 · Una hoja de estilos para todo</strong></p>
+<pre><code class="language-java">// SceneNavigator.navigateTo, después de crear la escena
+scene.getStylesheets().add(AppG1.class.getResource(&quot;estilos.css&quot;).toExternalForm());
+</code></pre>
+<p><code>estilos.css</code> va en <code>resources/cesur/dam/inventarioappg1/</code> (al lado de <code>AppG1</code>). En los FXML:
+<code>styleClass=&quot;titulo&quot;</code>, <code>&quot;boton-primario&quot;</code>, <code>&quot;boton-peligro&quot;</code>, <code>&quot;texto-error&quot;</code> (en vez de <code>textFill</code>).</p>
+<pre><code class="language-css">.table-row-cell:odd { -fx-background-color: #f2f5fb; }
+/* más específico que &quot;.table-row-cell .table-cell&quot; o no se ve el color */
+.table-row-cell .table-cell.celda-si { -fx-text-fill: #1e8449; -fx-font-weight: bold; }
+</code></pre>
+<p>Botones que no se recortan (&quot;Edi…&quot;) en una barra: <code>minWidth=&quot;-Infinity&quot;</code> en cada <code>Button</code>.</p>
+</div></section>
+<section class="sec" id="s-33" data-n="33">
+<header class="sh"><span class="sn">33</span><h2>H6: ventana modal</h2>
+<label class="chk"><input type="checkbox" data-n="33"> Repasado</label></header>
+<div class="sb"><p><strong>Qué es:</strong> una ventana nueva (<code>Stage</code>) que se pone encima de la principal y la <strong>bloquea</strong> hasta que se
+cierra. Un <code>Alert</code> es una ventana modal ya hecha.</p>
+<pre><code class="language-java">// SceneNavigator: &quot;preparar&quot; recibe el controlador ANTES de mostrarla (para pasarle datos)
+public static &lt;T&gt; void openModal(String fxml, String title, Consumer&lt;T&gt; preparar) {
+    FXMLLoader fxmlLoader = new FXMLLoader(AppG1.class.getResource(&quot;views/&quot; + fxml));
+    try {
+        Scene scene = new Scene(fxmlLoader.load());
+        scene.getStylesheets().add(AppG1.class.getResource(&quot;estilos.css&quot;).toExternalForm());
+        preparar.accept(fxmlLoader.getController());
+
+        Stage modal = new Stage();
+        modal.initOwner(stage);                         // encima de la ventana principal
+        modal.initModality(Modality.WINDOW_MODAL);      // y la bloquea mientras está abierta
+        modal.setTitle(title);
+        modal.setResizable(false);
+        modal.setScene(scene);
+        modal.showAndWait();                            // espera aquí hasta que se cierre
+    } catch (IOException e) {
+        throw new RuntimeException(&quot;No se puede cargar la vista &quot; + fxml, e);
+    }
+}
+
+// MainController
+SceneNavigator.openModal(&quot;detalle-view.fxml&quot;, &quot;Ficha del equipo&quot;,
+        (DetalleController detalle) -&gt; detalle.mostrar(seleccionado));
+
+// DetalleController: cerrar SOLO esta ventana
+((Stage) btnCerrar.getScene().getWindow()).close();
+</code></pre>
+<p><strong>Por qué un <code>Consumer</code>:</strong> con <code>showAndWait()</code> el método no vuelve hasta que se cierra la ventana; si se
+devolviera el controlador, ya sería tarde para pasarle el equipo. Así se le pasa antes de mostrarla.</p>
+<table>
+<thead>
+<tr>
+<th>Modalidad</th>
+<th>Bloquea</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Modality.NONE</code></td>
+<td>Nada (ventana normal)</td>
+</tr>
+<tr>
+<td><code>Modality.WINDOW_MODAL</code></td>
+<td>Solo la ventana dueña (<code>initOwner</code>)</td>
+</tr>
+<tr>
+<td><code>Modality.APPLICATION_MODAL</code></td>
+<td>Todas las ventanas de la aplicación</td>
+</tr>
+</tbody>
+</table>
+<p><code>show()</code> no espera; <code>showAndWait()</code> sí (el código de después se ejecuta al cerrarla).</p>
+</div></section>
+<section class="sec" id="s-34" data-n="34">
+<header class="sh"><span class="sn">34</span><h2>H7: pestañas (TabPane) y gráficos</h2>
+<label class="chk"><input type="checkbox" data-n="34"> Repasado</label></header>
+<div class="sb"><pre><code class="language-xml">&lt;TabPane tabClosingPolicy=&quot;UNAVAILABLE&quot;&gt;            &lt;!-- las pestañas no se pueden cerrar --&gt;
+   &lt;tabs&gt;
+      &lt;Tab text=&quot;Por categoría&quot;&gt;
+         &lt;content&gt;
+            &lt;PieChart fx:id=&quot;graficoCategorias&quot; title=&quot;Equipos por categoría&quot; /&gt;
+         &lt;/content&gt;
+      &lt;/Tab&gt;
+      &lt;Tab text=&quot;Disponibilidad&quot;&gt;
+         &lt;content&gt;
+            &lt;BarChart fx:id=&quot;graficoDisponibilidad&quot; legendVisible=&quot;false&quot; title=&quot;Disponibilidad&quot;&gt;
+               &lt;xAxis&gt;&lt;CategoryAxis side=&quot;BOTTOM&quot; /&gt;&lt;/xAxis&gt;
+               &lt;yAxis&gt;&lt;NumberAxis label=&quot;Equipos&quot; side=&quot;LEFT&quot; /&gt;&lt;/yAxis&gt;
+            &lt;/BarChart&gt;
+         &lt;/content&gt;
+      &lt;/Tab&gt;
+   &lt;/tabs&gt;
+&lt;/TabPane&gt;
+</code></pre>
+<pre><code class="language-java">@FXML private PieChart graficoCategorias;
+@FXML private BarChart&lt;String, Number&gt; graficoDisponibilidad;
+
+// Tarta: contar por categoría
+Map&lt;String, Integer&gt; porCategoria = new TreeMap&lt;&gt;();          // TreeMap: en orden alfabético
+for (Equipo equipo : equipos) {
+    porCategoria.merge(equipo.getCategoria(), 1, Integer::sum);   // suma 1 a esa categoría
+}
+for (Map.Entry&lt;String, Integer&gt; entrada : porCategoria.entrySet()) {
+    graficoCategorias.getData().add(
+            new PieChart.Data(entrada.getKey() + &quot; (&quot; + entrada.getValue() + &quot;)&quot;, entrada.getValue()));
+}
+
+// Barras: una serie con una barra por valor
+XYChart.Series&lt;String, Number&gt; serie = new XYChart.Series&lt;&gt;();
+serie.getData().add(new XYChart.Data&lt;&gt;(&quot;Disponibles&quot;, disponibles));
+serie.getData().add(new XYChart.Data&lt;&gt;(&quot;No disponibles&quot;, equipos.size() - disponibles));
+graficoDisponibilidad.getData().add(serie);
+</code></pre>
+<p><code>merge(clave, 1, Integer::sum)</code> = &quot;si no está, pon 1; si está, súmale 1&quot;. Con un <code>if</code> también vale:
+<code>if (!mapa.containsKey(c)) mapa.put(c, 0); mapa.put(c, mapa.get(c) + 1);</code>.
+<code>LineChart</code> funciona igual que <code>BarChart</code>. Si en el eje X los textos son largos, no caben: agrupa.</p>
+</div></section>
+<section class="sec" id="s-35" data-n="35">
+<header class="sh"><span class="sn">35</span><h2>H8: Timeline y Task (hilos)</h2>
+<label class="chk"><input type="checkbox" data-n="35"> Repasado</label></header>
+<div class="sb"><p><strong>La regla:</strong> la interfaz solo se toca desde el <strong>hilo de JavaFX</strong>. Si haces algo lento en ese hilo
+(una consulta, un <code>sleep</code>), la ventana se <strong>congela</strong> hasta que acaba.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Para qué</th>
+<th>¿En qué hilo?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Timeline</code></td>
+<td>Repetir algo cada X tiempo (reloj, contador, refresco)</td>
+<td>En el de JavaFX: puede tocar la interfaz</td>
+</tr>
+<tr>
+<td><code>Task</code></td>
+<td>Algo lento (BD, fichero, red) sin congelar</td>
+<td>En <strong>otro</strong> hilo: <code>call()</code> no toca la interfaz</td>
+</tr>
+<tr>
+<td><code>Platform.runLater(...)</code></td>
+<td>Desde otro hilo, ejecutar algo en el de JavaFX</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Reloj con <code>Timeline</code>:</strong></p>
+<pre><code class="language-java">DateTimeFormatter formato = DateTimeFormatter.ofPattern(&quot;HH:mm:ss&quot;);
+reloj = new Timeline(new KeyFrame(Duration.seconds(1),
+        evento -&gt; lblReloj.setText(LocalTime.now().format(formato))));
+reloj.setCycleCount(Animation.INDEFINITE);
+reloj.play();
+// al salir de la pantalla, pararlo (si no, se queda funcionando)
+table.sceneProperty().addListener((obs, antes, ahora) -&gt; { if (ahora == null) reloj.stop(); });
+</code></pre>
+<p><strong>Recargar con <code>Task</code>:</strong></p>
+<pre><code class="language-java">Task&lt;List&lt;Equipo&gt;&gt; tarea = new Task&lt;&gt;() {
+    @Override
+    protected List&lt;Equipo&gt; call() throws Exception {          // OTRO hilo
+        Thread.sleep(1500);                                    // simula una consulta lenta
+        return new EquipoJdbcDAO(DataSourceFactory.getDataSource()).findAll();
+    }
+};
+indicadorCarga.visibleProperty().bind(tarea.runningProperty());   // girando mientras trabaja
+btnRecargar.disableProperty().bind(tarea.runningProperty());
+tarea.setOnSucceeded(evento -&gt; equipos.setAll(tarea.getValue()));   // ya en el hilo de JavaFX
+tarea.setOnFailed(evento -&gt; { /* Alert con tarea.getException().getMessage() */ });
+
+Thread hilo = new Thread(tarea);
+hilo.setDaemon(true);                                          // no impide cerrar la aplicación
+hilo.start();
+</code></pre>
+<p>Si dentro de <code>call()</code> tocas un <code>Label</code>: <code>IllegalStateException: Not on FX application thread</code>.
+Para una barra de progreso: <code>updateProgress(i, total)</code> en <code>call()</code> y
+<code>barra.progressProperty().bind(tarea.progressProperty())</code>.</p>
+</div></section>
+<section class="sec" id="s-36" data-n="36">
+<header class="sh"><span class="sn">36</span><h2>Examen con IA: cómo trabajar</h2>
+<label class="chk"><input type="checkbox" data-n="36"> Repasado</label></header>
+<div class="sb"><ol>
+<li><strong>Antes de pedir nada:</strong> ejecuta el proyecto que te den y mira qué hay hecho (modelos, DAO,
+navegador). Pega a la IA el <code>AGENTS.md</code> (o dile que lo lea) y el enunciado.</li>
+<li><strong>Una HU cada vez</strong>, no todo de golpe: es más fácil de revisar, y dentro de cada HU un commit por archivo.</li>
+<li><strong>Pide que use lo que ya existe:</strong> &quot;usa <code>SceneNavigator.navigateTo</code> y <code>DAOFactory</code>, no crees clases nuevas&quot;.</li>
+<li><strong>Revisa lo que te da</strong>, con esta lista:
+<ul>
+<li>[ ] Cada <code>fx:id</code> y cada <code>#metodo</code> del FXML existe en el controlador.</li>
+<li>[ ] Las condiciones de validación usan <code>||</code> / <code>&amp;&amp;</code> bien (prueba con datos malos).</li>
+<li>[ ] Las llamadas a la BD están en <code>try/catch</code> con un <code>Alert</code>.</li>
+<li>[ ] No hay nada que no sepas explicar. Si lo hay: &quot;explícame esta línea en 2 frases&quot;.</li>
+</ul>
+</li>
+<li><strong>Ejecuta y prueba</strong> cada HU antes del commit: el caso bueno, el campo vacío y el dato mal escrito.</li>
+</ol>
+<p><strong>Prompts que funcionan:</strong></p>
+<blockquote>
+<p>HU3 del enunciado: [pegar]. Proyecto con SceneNavigator, DAOFactory y estilos.css (clases: [pegar
+la lista]). Dame <code>formulario-view.fxml</code> completo y <code>FormularioController</code>. Sin clases nuevas.
+Explica en 3 líneas cómo se conecta con la pantalla principal.</p>
+</blockquote>
+<blockquote>
+<p>Me da este error: [pegar desde el último Caused by]. Este es el controlador: [pegar]. ¿Qué es y qué cambio?</p>
+</blockquote>
+<blockquote>
+<p>Haz que el mismo formulario sirva para editar: dime solo lo que cambia en cada archivo.</p>
+</blockquote>
+<p><strong>Lo que tienes que saber explicar</strong> (aunque lo haya escrito la IA): por qué hay controlador y FXML
+separados, cómo llega un dato de una pantalla a otra, qué hacen <code>setCellValueFactory</code> y <code>setItems</code>,
+para qué es <code>FilteredList</code>, por qué los DAO están detrás de una interfaz y qué hace <code>showAndWait</code>.</p>
+</div></section>
+<section class="sec" id="s-37" data-n="37">
+<header class="sh"><span class="sn">37</span><h2>Commits: tipo(ámbito): descripción</h2>
+<label class="chk"><input type="checkbox" data-n="37"> Repasado</label></header>
+<div class="sb"><p><strong>Un commit por archivo</strong> (clase, FXML, CSS, README…), con el formato de <em>Conventional Commits</em>:</p>
+<pre><code>tipo(ámbito): descripción
+</code></pre>
+<ul>
+<li><strong>ámbito</strong> = la clase o el archivo, sin ruta: <code>MainController</code>, <code>main-view</code>, <code>estilos.css</code>, <code>README</code>.</li>
+<li><strong>descripción</strong> en español, en infinitivo y en minúscula, sin punto final, de menos de 72 caracteres.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Cuándo</th>
+<th>Ejemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>feat</code></td>
+<td>Funcionalidad nueva</td>
+<td><code>feat(MainController): borrar el equipo seleccionado con confirmación</code></td>
+</tr>
+<tr>
+<td><code>fix</code></td>
+<td>Arreglar un fallo</td>
+<td><code>fix(main-view): que los botones de la barra inferior no se recorten</code></td>
+</tr>
+<tr>
+<td><code>style</code></td>
+<td>Solo aspecto (CSS, <code>styleClass</code>)</td>
+<td><code>style(estilos.css): hoja de estilos de la aplicación</code></td>
+</tr>
+<tr>
+<td><code>refactor</code></td>
+<td>Reorganizar sin cambiar lo que hace</td>
+<td><code>refactor(DetailsController): lista de categorías en una constante compartida</code></td>
+</tr>
+<tr>
+<td><code>docs</code></td>
+<td>README, enunciado, comentarios</td>
+<td><code>docs(README): cómo ejecutar y qué hace cada pantalla</code></td>
+</tr>
+<tr>
+<td><code>test</code></td>
+<td>Pruebas</td>
+<td><code>test(EquipoJdbcDAO): comprobar el borrado</code></td>
+</tr>
+<tr>
+<td><code>chore</code></td>
+<td><code>pom.xml</code>, <code>.gitignore</code>, <code>module-info</code></td>
+<td><code>chore(gitignore): no subir config.properties</code></td>
+</tr>
+</tbody>
+</table>
+<pre><code>git add src/main/java/cesur/dam/inventarioappg1/controllers/MainController.java   # SOLO ese archivo
+git commit -m &quot;feat(MainController): borrar el equipo seleccionado con confirmación&quot;
+</code></pre>
+<ul>
+<li><strong>Nunca</strong> <code>git add .</code> ni <code>git commit -a</code>: meterían varios archivos en un commit.</li>
+<li><strong>Orden</strong> para que cada commit compile: modelo → DAO → controlador → FXML.</li>
+<li><strong>Si el enunciado pide otro formato, ese manda.</strong> Se puede combinar: <code>feat(FichaController): H2 buscarFichaCompleta</code>.</li>
+<li><strong>Te has equivocado en el último commit</strong> (sin haber hecho push): <code>git reset --soft HEAD~1</code> lo deshace
+dejando los cambios preparados; luego, el commit bueno.</li>
+<li><strong>Ver cómo quedan:</strong> <code>git log --oneline</code>.</li>
+</ul>
+<p><strong>Ejemplo real</strong> (InventarioApp ampliada, de la H1 a la H8):</p>
+<pre><code>feat(MainController): mostrar la disponibilidad como Sí/No en verde o rojo
+feat(MainController): borrar el equipo seleccionado con confirmación
+feat(main-view): botón Borrar y botones en una barra inferior
+feat(DetailsController): editar un equipo existente con el mismo formulario
+feat(MainController): editar con el botón Editar o con doble clic en la fila
+feat(main-view): botón Editar
+refactor(DetailsController): lista de categorías en una constante compartida
+feat(MainController): filtrar en vivo por nombre y por categoría
+feat(main-view): buscador, filtro de categoría y contador de equipos
+style(estilos.css): hoja de estilos de la aplicación
+feat(SceneNavigator): aplicar estilos.css a todas las pantallas
+style(main-view): clases de estilo en el título y los botones
+refactor(MainController): colores de disponibilidad con clases CSS
+style(login-view): mensaje de error con la clase texto-error
+style(details-view): mensaje de error y botón Guardar con clases de estilo
+feat(SceneNavigator): abrir vistas en una ventana modal
+feat(DetalleController): ficha del equipo para la ventana modal
+feat(detalle-view): vista de la ficha del equipo
+feat(MainController): ver la ficha del equipo en una ventana modal
+feat(main-view): botón Ver detalle
+feat(EstadisticasController): gráficos por categoría y por disponibilidad
+feat(estadisticas-view): pestañas con los gráficos
+feat(MainController): ir a la pantalla de estadísticas
+feat(main-view): botón Estadísticas
+feat(MainController): reloj con Timeline y recarga en segundo plano con Task
+feat(main-view): reloj, botón Recargar e indicador de carga
+fix(main-view): que los botones de la barra inferior no se recorten
+docs(ENUNCIADO): añadir H6-H8 y el formato de commits convencional
+docs(README): cómo ejecutar, qué hace cada pantalla y formato de commits
+</code></pre>
+</div></section>
+<section class="sec" id="s-38" data-n="38">
+<header class="sh"><span class="sn">38</span><h2>Preguntas de repaso (respuesta corta)</h2>
+<label class="chk"><input type="checkbox" data-n="38"> Repasado</label></header>
+<div class="sb"><table>
+<thead>
+<tr>
+<th>Pregunta</th>
+<th>Respuesta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>¿Qué significa WIMP?</td>
+<td>Windows, Icons, Menus, Pointer: el modelo de las GUI</td>
+</tr>
+<tr>
+<td>¿Qué tipo de interfaz tiene la curva de aprendizaje más alta?</td>
+<td>CLI</td>
+</tr>
+<tr>
+<td>¿Qué es una VUI?</td>
+<td>Interfaz de voz (un tipo de NUI)</td>
+</tr>
+<tr>
+<td>Diferencia entre UX y UI</td>
+<td>UX = cómo se siente el usuario (experiencia global); UI = la parte visual e interactiva. Se complementan</td>
+</tr>
+<tr>
+<td>¿Qué es una metáfora de interfaz?</td>
+<td>Elementos que usan lo que el usuario ya conoce de otro ámbito (papelera, carpeta, lupa)</td>
+</tr>
+<tr>
+<td>Tres componentes de la usabilidad</td>
+<td>Efectividad, eficiencia y satisfacción</td>
+</tr>
+<tr>
+<td>Dos formas de medir la usabilidad</td>
+<td>Tests de usuario y evaluación heurística (10 principios)</td>
+</tr>
+<tr>
+<td>¿Qué es el principio KISS?</td>
+<td>Mantenerlo simple: la complejidad accidental se evita</td>
+</tr>
+<tr>
+<td>¿Qué es el diseño defensivo?</td>
+<td>Hacer imposible el error: botón desactivado hasta validar, controles que restringen la entrada</td>
+</tr>
+<tr>
+<td>Formato de una historia de usuario</td>
+<td>Como [usuario], quiero [acción] para [beneficio]</td>
+</tr>
+<tr>
+<td>Diferencia wireframe / mockup / prototipo</td>
+<td>Baja (cajas grises) / media (colores y tipografía, sin interacción) / alta (con interacción)</td>
+</tr>
+<tr>
+<td>¿Cuántas tipografías como máximo?</td>
+<td>Dos</td>
+</tr>
+<tr>
+<td>¿Por qué no justificar el texto?</td>
+<td>Ralentiza la lectura</td>
+</tr>
+<tr>
+<td>¿Serif o sans-serif para botones y menús?</td>
+<td>Sans-serif: más legible en pantalla</td>
+</tr>
+<tr>
+<td>Desafío del neumorfismo</td>
+<td>Accesibilidad: poco contraste</td>
+</tr>
+<tr>
+<td>Desafío del glassmorfismo</td>
+<td>Necesita rendimiento gráfico</td>
+</tr>
+<tr>
+<td>¿Qué renderiza JavaFX y con qué?</td>
+<td>GPU, con Prism (Swing: CPU con AWT)</td>
+</tr>
+<tr>
+<td>¿Para qué sirve <code>fx:include</code>?</td>
+<td>Reutilizar un FXML dentro de otro</td>
+</tr>
+<tr>
+<td>¿Por qué no usar los <code>@FXML</code> en el constructor?</td>
+<td>Aún son <code>null</code>: se inyectan antes de <code>initialize()</code></td>
+</tr>
+<tr>
+<td><code>addEventFilter</code> vs <code>addEventHandler</code></td>
+<td>Captura (padre → hijo) vs burbujeo (hijo → padre)</td>
+</tr>
+<tr>
+<td>¿Qué control para elegir solo una opción de varias visibles?</td>
+<td><code>RadioButton</code> en un <code>ToggleGroup</code></td>
+</tr>
+<tr>
+<td>¿Qué hace <code>Modality.WINDOW_MODAL</code>?</td>
+<td>Bloquea la ventana dueña hasta cerrar el diálogo</td>
+</tr>
+<tr>
+<td>Dos formas de pasar datos entre ventanas</td>
+<td>Método del controlador (<code>getController()</code>) o clase estática (<code>SessionData</code>)</td>
+</tr>
+<tr>
+<td>Tres formas de aplicar CSS</td>
+<td>Hoja externa, en línea (<code>style</code>), User Agent</td>
+</tr>
+<tr>
+<td>¿Qué módulo hace falta para <code>MediaPlayer</code>?</td>
+<td><code>javafx.media</code> (dependencia <code>javafx-media</code>)</td>
+</tr>
+<tr>
+<td>¿Qué hay que hacer para tocar la UI desde otro hilo?</td>
+<td><code>Platform.runLater(...)</code></td>
+</tr>
+<tr>
+<td>Las 3 capas y qué hace cada una</td>
+<td>Controller (eventos, UI), Service (lógica y validación), DAO (persistencia)</td>
+</tr>
+<tr>
+<td><code>Timeline</code> o <code>Task</code>: ¿cuál para un reloj y cuál para una consulta lenta?</td>
+<td>Reloj: <code>Timeline</code> (hilo de JavaFX). Consulta lenta: <code>Task</code> (otro hilo)</td>
+</tr>
+<tr>
+<td>Diferencia entre <code>show()</code> y <code>showAndWait()</code></td>
+<td><code>show()</code> sigue sin esperar; <code>showAndWait()</code> espera a que se cierre la ventana</td>
+</tr>
+<tr>
+<td>¿Qué tipo de commit es cambiar solo el CSS? ¿Y arreglar un fallo?</td>
+<td><code>style(…)</code> · <code>fix(…)</code></td>
+</tr>
+</tbody>
+</table>
+</div></section>
+<section class="sec" id="s-39" data-n="39">
+<header class="sh"><span class="sn">39</span><h2>El día del examen: orden de trabajo</h2>
+<label class="chk"><input type="checkbox" data-n="39"> Repasado</label></header>
+<div class="sb"><ol>
+<li><strong>Leer todo el enunciado</strong> y apuntar qué vistas pide, qué datos y si exige un formato de commit
+(si no, <code>tipo(ámbito): descripción</code>).</li>
+<li><strong>Abrir el proyecto que den</strong> y ejecutarlo tal cual (<code>Launcher</code>/<code>Main</code>) antes de tocar nada. Si usa BD:
+arrancar MySQL y poner las variables de entorno (<code>USER</code>, <code>PASSWORD</code>) en la configuración de ejecución.</li>
+<li><strong>Navegación primero:</strong> que se pueda ir y volver entre todas las vistas aunque estén vacías → commits.</li>
+<li><strong>Tabla con datos</strong> (<code>cellValueFactory</code> + DAO/servicio) → commit.</li>
+<li><strong>Formulario:</strong> validar (campos en rojo + mensaje), guardar, volver y que aparezca en la tabla → commit.</li>
+<li><strong>Extras</strong> que pida (borrar con confirmación, editar, filtros, CSS, gráfico, tema oscuro…), con un
+commit por archivo (<code>feat(…)</code>, <code>style(…)</code>, <code>fix(…)</code>).</li>
+<li><strong>Usabilidad gratis:</strong> <code>defaultButton</code>/<code>cancelButton</code>, <code>promptText</code>, placeholder de la tabla, botones
+desactivados sin selección, <code>Alert</code> tras guardar.</li>
+<li><strong>Probar con datos malos</strong> (vacío, letras en números, fecha futura) y que la app no se cierre nunca.</li>
+<li>Revisar que cada <code>fx:id</code> y <code>#metodo</code> coincide (los errores de carga salen al abrir la vista).</li>
+<li><code>git push</code> y comprobar en GitHub que están todos los commits.</li>
+</ol>
+<p>Chuleta de código: <code>CHULETA-JAVAFX.md</code> de la plantilla (sección 20 si parte de InventarioApp).
+Proyectos de referencia: <code>5-InventarioApp-ampliacion-resuelto</code> (proyecto del profe ampliado, H1–H8) y
+<code>7-VeterinariaFX-solucion</code> (simulacro completo). Commits: <code>tipo(ámbito): descripción</code>, uno por archivo.</p>
+</div></section>
+<p class="empty" id="empty">Nada coincide con la búsqueda. Prueba otra palabra (por ejemplo «heurística», «mockup» o «binding»).</p>
+<p class="foot">Los «Repasado» se guardan solo en este navegador.</p>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+{
+const KEY = 'interfaces-apuntes-v1';
+const secs = [...document.querySelectorAll('.sec')];
+const TOTAL = secs.length;
+const side = document.getElementById('side');
+const sidem = document.getElementById('sidem');
+sidem.innerHTML = side.innerHTML;
+const navLinks = () => [...document.querySelectorAll('.side a')];
+
+// Tablas con scroll horizontal y bloques de código con botón Copiar
+document.querySelectorAll('.sb table').forEach(t => { const w = document.createElement('div'); w.className = 'tw'; t.parentNode.insertBefore(w, t); w.appendChild(t); });
+document.querySelectorAll('.sb pre').forEach(pre => {
+  const w = document.createElement('div'); w.className = 'code'; pre.parentNode.insertBefore(w, pre); w.appendChild(pre);
+  const b = document.createElement('button'); b.className = 'copy'; b.type = 'button'; b.textContent = 'Copiar';
+  b.addEventListener('click', async () => {
+    const txt = pre.innerText;
+    try { await navigator.clipboard.writeText(txt); b.textContent = 'Copiado'; }
+    catch (e) {
+      const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      b.textContent = 'Seleccionado: Ctrl+C';
+    }
+    b.classList.add('ok'); setTimeout(() => { b.textContent = 'Copiar'; b.classList.remove('ok'); }, 1600);
+  });
+  w.appendChild(b);
+});
+try { if (window.hljs) document.querySelectorAll('.sb pre code').forEach(c => { if (!c.className) c.classList.add('language-java'); hljs.highlightElement(c); }); } catch (e) {}
+
+// Repasados (guardados en este navegador)
+let done = {};
+try { done = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { done = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} };
+const paint = () => {
+  let c = 0;
+  secs.forEach(s => { const n = s.dataset.n, d = !!done[n]; if (d) c++; s.classList.toggle('done', d); s.querySelector('.chk input').checked = d; });
+  navLinks().forEach(a => a.classList.toggle('done', !!done[a.dataset.n]));
+  document.getElementById('pt').textContent = c + ' / ' + TOTAL + ' repasados';
+  document.getElementById('pb').style.width = (c / TOTAL * 100) + '%';
+  filter();
+};
+document.querySelectorAll('.chk input').forEach(i => i.addEventListener('change', () => { done[i.dataset.n] = i.checked; if (!i.checked) delete done[i.dataset.n]; save(); paint(); }));
+
+// Búsqueda + "solo pendientes"
+const q = document.getElementById('q'), hits = document.getElementById('hits'), pend = document.getElementById('pend'), empty = document.getElementById('empty');
+const norm = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const plainN = secs.map(s => norm(s.textContent));
+function clearMarks() { document.querySelectorAll('mark').forEach(m => m.replaceWith(m.textContent)); secs.forEach(s => s.normalize()); }
+function markIn(el, term) {
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+  const nodes = []; let n; while ((n = walker.nextNode())) nodes.push(n);
+  const re = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+  nodes.forEach(t => {
+    if (!re.test(t.nodeValue) || t.parentNode.closest('button,.sh')) return; re.lastIndex = 0;
+    const f = document.createDocumentFragment(); let last = 0, m;
+    while ((m = re.exec(t.nodeValue))) { f.append(t.nodeValue.slice(last, m.index)); const k = document.createElement('mark'); k.textContent = m[0]; f.append(k); last = m.index + m[0].length; }
+    f.append(t.nodeValue.slice(last)); t.replaceWith(f);
+  });
+}
+function filter() {
+  const term = q.value.trim(), tn = norm(term), only = pend.getAttribute('aria-pressed') === 'true';
+  clearMarks();
+  let shown = 0;
+  secs.forEach((s, i) => {
+    const okQ = !tn || plainN[i].includes(tn), okP = !only || !done[s.dataset.n], show = okQ && okP;
+    s.classList.toggle('hide', !show); if (show) { shown++; if (term) markIn(s.querySelector('.sb'), term); }
+  });
+  navLinks().forEach(a => { const s = document.getElementById('s-' + a.dataset.n); a.classList.toggle('hide', s.classList.contains('hide')); });
+  hits.innerHTML = term ? shown + (shown === 1 ? ' apartado' : ' apartados') : '<kbd>/</kbd>';
+  empty.style.display = shown ? 'none' : 'block';
+}
+let tmr; q.addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(filter, 150); });
+pend.addEventListener('click', () => { pend.setAttribute('aria-pressed', pend.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); filter(); });
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); q.select(); }
+  if (e.key === 'Escape' && document.activeElement === q) { q.value = ''; filter(); q.blur(); }
+});
+sidem.addEventListener('click', e => { if (e.target.closest('a')) sidem.closest('details').open = false; });
+
+// Resaltar en el índice el apartado que se está leyendo
+const io = new IntersectionObserver(es => {
+  es.forEach(en => { if (en.isIntersecting) { const n = en.target.dataset.n; navLinks().forEach(a => a.classList.toggle('on', a.dataset.n === n)); } });
+}, { rootMargin: '-90px 0px -70% 0px' });
+secs.forEach(s => io.observe(s));
+
+paint();
+}
+</script>
+</body>
+</html>

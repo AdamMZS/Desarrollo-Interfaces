@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckMenuItem?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Menu?>
+<?import javafx.scene.control.MenuBar?>
+<?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.SeparatorMenuItem?>
+<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.input.KeyCodeCombination?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!--
+  Ventana principal: BorderPane.
+  top = barra de menús · left = menú lateral · center = la vista que pone Navegador.mostrar(...)
+-->
+<BorderPane fx:id="raiz" prefHeight="720.0" prefWidth="1180.0"
+            stylesheets="@estilos.css"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.examen.ui.PrincipalController">
+    <top>
+        <MenuBar>
+            <menus>
+                <Menu text="_Archivo">
+                    <items>
+                        <!-- accelerator: atajo de teclado. Shortcut = Ctrl en Windows/Linux, Cmd en Mac -->
+                        <MenuItem text="Cerrar sesión" onAction="#cerrarSesion">
+                            <accelerator>
+                                <KeyCodeCombination alt="UP" code="L" control="UP" meta="UP" shift="UP" shortcut="DOWN"/>
+                            </accelerator>
+                        </MenuItem>
+                        <SeparatorMenuItem/>
+                        <MenuItem text="Salir" onAction="#salir">
+                            <accelerator>
+                                <KeyCodeCombination alt="UP" code="Q" control="UP" meta="UP" shift="UP" shortcut="DOWN"/>
+                            </accelerator>
+                        </MenuItem>
+                    </items>
+                </Menu>
+                <Menu text="_Ver">
+                    <items>
+                        <MenuItem text="Productos" onAction="#mostrarProductos">
+                            <accelerator>
+                                <KeyCodeCombination alt="UP" code="DIGIT1" control="UP" meta="UP" shift="UP" shortcut="DOWN"/>
+                            </accelerator>
+                        </MenuItem>
+                        <MenuItem text="Estadísticas" onAction="#mostrarEstadisticas">
+                            <accelerator>
+                                <KeyCodeCombination alt="UP" code="DIGIT2" control="UP" meta="UP" shift="UP" shortcut="DOWN"/>
+                            </accelerator>
+                        </MenuItem>
+                        <MenuItem text="Componentes" onAction="#mostrarComponentes">
+                            <accelerator>
+                                <KeyCodeCombination alt="UP" code="DIGIT3" control="UP" meta="UP" shift="UP" shortcut="DOWN"/>
+                            </accelerator>
+                        </MenuItem>
+                        <SeparatorMenuItem/>
+                        <CheckMenuItem fx:id="menuOscuro" text="Tema oscuro" onAction="#cambiarTema"/>
+                    </items>
+                </Menu>
+                <Menu text="A_yuda">
+                    <items>
+                        <MenuItem text="Acerca de" onAction="#acercaDe"/>
+                    </items>
+                </Menu>
+            </menus>
+        </MenuBar>
+    </top>
+
+    <left>
+        <VBox prefWidth="220.0" minWidth="220.0" maxWidth="220.0" styleClass="menu-lateral">
+            <children>
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <children>
+                        <ImageView fitHeight="34.0" fitWidth="34.0" preserveRatio="true" styleClass="logo-imagen">
+                            <image>
+                                <Image url="@img/logo.png"/>
+                            </image>
+                        </ImageView>
+                        <Label text="Inventario" styleClass="logo-texto"/>
+                    </children>
+                    <VBox.margin>
+                        <Insets bottom="24.0"/>
+                    </VBox.margin>
+                </HBox>
+
+                <Button fx:id="btnProductos" text="Productos" onAction="#mostrarProductos"
+                        maxWidth="Infinity" styleClass="menu-opcion">
+                    <tooltip>
+                        <Tooltip text="Listado de productos (Ctrl+1)"/>
+                    </tooltip>
+                </Button>
+                <Button fx:id="btnEstadisticas" text="Estadísticas" onAction="#mostrarEstadisticas"
+                        maxWidth="Infinity" styleClass="menu-opcion">
+                    <tooltip>
+                        <Tooltip text="Gráficos (Ctrl+2)"/>
+                    </tooltip>
+                </Button>
+                <Button fx:id="btnComponentes" text="Componentes" onAction="#mostrarComponentes"
+                        maxWidth="Infinity" styleClass="menu-opcion">
+                    <tooltip>
+                        <Tooltip text="Ejemplos de controles, binding y eventos (Ctrl+3)"/>
+                    </tooltip>
+                </Button>
+
+                <Region VBox.vgrow="ALWAYS"/>
+
+                <Label fx:id="lblUsuario" text="usuario" styleClass="usuario"/>
+                <Button text="Cerrar sesión" onAction="#cerrarSesion" maxWidth="Infinity" styleClass="menu-opcion"/>
+                <Label text="Plantilla DI · JavaFX + FXML" wrapText="true" styleClass="menu-pie"/>
+            </children>
+        </VBox>
+    </left>
+</BorderPane>

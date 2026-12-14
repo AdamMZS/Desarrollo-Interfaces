@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Spinner?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!--
+  Formulario en ventana modal (Navegador.abrirDialogo).
+  GridPane de 2 columnas; cada celda es un VBox con etiqueta + campo (como en Cursus).
+-->
+<VBox spacing="14.0" prefWidth="520.0" styleClass="contenido"
+      stylesheets="@estilos.css"
+      xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.examen.ui.FormularioProductoController">
+    <padding>
+        <Insets top="22.0" right="24.0" bottom="20.0" left="24.0"/>
+    </padding>
+    <children>
+        <Label fx:id="lblTitulo" text="Nuevo producto" styleClass="titulo"/>
+
+        <GridPane hgap="14.0" vgap="12.0" styleClass="tarjeta">
+            <columnConstraints>
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0"/>
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0"/>
+            </columnConstraints>
+            <children>
+                <VBox spacing="4.0" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.columnSpan="2">
+                    <children>
+                        <Label text="NOMBRE *" styleClass="etiqueta"/>
+                        <TextField fx:id="txtNombre" promptText="Ej.: Teclado mecánico"/>
+                    </children>
+                </VBox>
+
+                <VBox spacing="4.0" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                    <children>
+                        <Label text="CATEGORÍA *" styleClass="etiqueta"/>
+                        <ComboBox fx:id="cbCategoria" promptText="Elige una" maxWidth="Infinity"/>
+                    </children>
+                </VBox>
+                <VBox spacing="4.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                    <children>
+                        <Label text="PRECIO (€) *" styleClass="etiqueta"/>
+                        <TextField fx:id="txtPrecio" promptText="0,00"/>
+                    </children>
+                </VBox>
+
+                <VBox spacing="4.0" GridPane.columnIndex="0" GridPane.rowIndex="2">
+                    <children>
+                        <Label text="STOCK" styleClass="etiqueta"/>
+                        <!-- No editable: solo flechas. Si lo haces editable y escriben letras, salta NumberFormatException -->
+                        <Spinner fx:id="spStock" maxWidth="Infinity"/>
+                    </children>
+                </VBox>
+                <VBox spacing="4.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                    <children>
+                        <Label text="FECHA DE ALTA" styleClass="etiqueta"/>
+                        <DatePicker fx:id="dpFecha" maxWidth="Infinity"/>
+                    </children>
+                </VBox>
+
+                <CheckBox fx:id="chkDisponible" text="Disponible para la venta" selected="true"
+                          GridPane.columnIndex="0" GridPane.rowIndex="3" GridPane.columnSpan="2"/>
+
+                <VBox spacing="4.0" GridPane.columnIndex="0" GridPane.rowIndex="4" GridPane.columnSpan="2">
+                    <children>
+                        <HBox>
+                            <children>
+                                <Label text="DESCRIPCIÓN" styleClass="etiqueta"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label fx:id="lblContador" text="0/255" styleClass="texto-ayuda"/>
+                            </children>
+                        </HBox>
+                        <TextArea fx:id="txtDescripcion" prefRowCount="3" wrapText="true"/>
+                    </children>
+                </VBox>
+            </children>
+        </GridPane>
+
+        <Label fx:id="lblError" styleClass="texto-error" wrapText="true"/>
+
+        <HBox alignment="CENTER_RIGHT" spacing="8.0">
+            <children>
+                <Label text="* obligatorio" styleClass="texto-ayuda"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <!-- cancelButton: se pulsa con Esc · defaultButton: con Enter -->
+                <Button text="Cancelar" cancelButton="true" onAction="#cancelar" styleClass="boton-secundario"/>
+                <Button text="Guardar" defaultButton="true" onAction="#guardar" styleClass="boton-primario"/>
+            </children>
+        </HBox>
+    </children>
+</VBox>
